@@ -372,7 +372,21 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
 .bulk-cat-remove{width:29px;height:32px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
 .bulk-cat-remove:hover{color:var(--danger);border-color:var(--danger)}
 .bulk-cat-row-head{display:none}
+.bulk-link-intro{color:var(--muted);font-size:10px;line-height:1.7;margin-bottom:14px}
+.bulk-category-link-rows{display:flex;flex-direction:column;gap:8px;max-height:min(52vh,520px);overflow:auto;padding:1px}
+.bulk-category-link-row{display:grid;grid-template-columns:minmax(180px,1.6fr) minmax(140px,1fr) minmax(130px,1fr) 30px;gap:8px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.bulk-category-link-row .field-label{font-size:8px;margin-bottom:5px}
+.bulk-category-link-row .field,.bulk-category-link-row .select{min-width:0;padding:8px 9px;font-size:9px}
+@media(max-width:760px){.bulk-category-link-row{grid-template-columns:1fr 1fr}.bulk-category-link-row .bulk-link-category{grid-column:1/-1}.bulk-category-link-row .bulk-link-remove{grid-column:2;justify-self:end}}
+
 @media(max-width:760px){.bulk-category-tools{grid-template-columns:1fr}.bulk-cat-row{grid-template-columns:1fr 1fr;}.bulk-cat-row .cat-name-field{grid-column:1/-1}.bulk-cat-row .cat-origin-field{grid-column:1/-1}.bulk-cat-row .bulk-cat-remove{grid-column:2;justify-self:end}.bulk-cat-row .cat-origin-type{grid-column:1}.bulk-cat-row .cat-group-field{grid-column:1}.bulk-cat-row .cat-edition-field{grid-column:2}}
+  .eligibility-card{border:1px solid var(--line);background:var(--panel-2);border-radius:10px;padding:11px 13px;margin:9px 0}
+  .eligibility-card b{font-size:10px}.eligibility-card small{display:block;color:var(--muted);font-size:9px;margin-top:4px;line-height:1.5}
+  .eligibility-edition-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px;max-height:190px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:9px}
+  .eligibility-edition-list label{display:flex;align-items:center;gap:7px;font-size:9px;color:var(--muted);padding:5px}
+  .eligibility-warning{color:#d6a64d;font-size:8px;font-weight:800;margin-left:5px}
+  .eligibility-mode-panel[hidden]{display:none!important}
+  @media(max-width:620px){.eligibility-edition-list{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -430,9 +444,9 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   'use strict';
 
   const DB_NAME = 'premium-local-db';
-  const DB_VERSION = 3;
+  const DB_VERSION = 4;
   const STORE = 'workspace'; // snapshot store kept only for migration from the first prototype
-  const TABLES = ['awards','editions','groups','categories','categoryEditions','categoryLineage','entities','entityAwards','entityRelations','nominations','auditLog','trash'];
+  const TABLES = ['awards','editions','groups','categories','categoryEditions','categoryLineage','entities','entityAwards','entityRelations','entityEligibility','nominations','auditLog','trash'];
   const AUDIT_TABLES = TABLES.filter(name => !['auditLog','trash'].includes(name));
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
@@ -477,7 +491,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const person = (id, name, subtype, subtitle, extra = {}) => ({ id, kind: 'person', subtype, name, subtitle, description: '', metadata: extra, image: null, createdAt: Date.now() });
     const work = (id, name, subtype, subtitle, extra = {}) => ({ id, kind: 'work', subtype, name, subtitle, description: '', metadata: extra, image: null, createdAt: Date.now() });
     return {
-      version: 3,
+      version: 4,
       auditLog: [],
       trash: [],
       awards: [
@@ -545,6 +559,14 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
         { id: 'rel_maya_series', personId: pMaya, workId: wMargem, role: 'Elenco' },
         { id: 'rel_ravi_series', personId: pRavi, workId: wMargem, role: 'Elenco' },
         { id: 'rel_fernanda_film', personId: pFernanda, workId: wAinda, role: 'Elenco' }
+      ],
+      entityEligibility: [
+        { id:'elig_luna_music', entityId:pLuna, awardId:awardMusic, mode:'recurring', editionIds:[], updatedAt:Date.now() },
+        { id:'elig_horizonte_music', entityId:wHorizonte, awardId:awardMusic, mode:'single', editionIds:[edM25], updatedAt:Date.now() },
+        { id:'elig_noite_music', entityId:wNoite, awardId:awardMusic, mode:'single', editionIds:[edM26], updatedAt:Date.now() },
+        { id:'elig_cidade_prisma', entityId:wCidade, awardId:awardScreen, mode:'recurring', editionIds:[], updatedAt:Date.now() },
+        { id:'elig_margem_prisma', entityId:wMargem, awardId:awardScreen, mode:'single', editionIds:[edS25], updatedAt:Date.now() },
+        { id:'elig_ainda_prisma', entityId:wAinda, awardId:awardScreen, mode:'custom', editionIds:[edS24,edS26], updatedAt:Date.now() }
       ],
       nominations: [
         { id: 'nom_a1', awardId: awardMusic, editionId: edM24, categoryEditionId: 'ce_artist_24', personId: pLuna, workId: null, winner: true, order: 0 },
@@ -618,6 +640,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     if (!record) return 'Registro';
     if (table === 'nominations') return displayNomination(record).title + (record.winner ? ' (vencedor)' : '');
     if (table === 'categoryEditions') return record.displayName || byId(state.categories,record.categoryId)?.name || 'Categoria na edição';
+    if (table === 'entityEligibility') return `${byId(state.entities,record.entityId)?.name || 'Entidade'} · ${byId(state.awards,record.awardId)?.name || 'Premiação'}`;
     return record.name || record.title || record.label || record.year || record.id || 'Registro';
   }
   function collectAuditChanges(before, after) {
@@ -636,7 +659,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     return changes;
   }
   function summarizeAuditChanges(changes) {
-    const tables = [...new Set(changes.map(c => ({awards:'premiações',editions:'edições',groups:'grupos',categories:'categorias',categoryEditions:'vínculos de categorias',categoryLineage:'linhagens',entities:'entidades',entityAwards:'vínculos de catálogo',entityRelations:'relacionamentos',nominations:'indicações'}[c.table] || c.table)))];
+    const tables = [...new Set(changes.map(c => ({awards:'premiações',editions:'edições',groups:'grupos',categories:'categorias',categoryEditions:'vínculos de categorias',categoryLineage:'linhagens',entities:'entidades',entityAwards:'vínculos de catálogo',entityRelations:'relacionamentos',entityEligibility:'regras de elegibilidade',nominations:'indicações'}[c.table] || c.table)))];
     const kinds = [...new Set(changes.map(c => ({create:'criação',update:'edição',delete:'exclusão'}[c.action])))];
     return `${kinds.join(' / ')} · ${changes.length} alteração(ões) em ${tables.join(', ')}`;
   }
@@ -689,6 +712,47 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   function awardEntities(awardId) { const ids = linkedEntityIds(awardId); return state.entities.filter(e => ids.has(e.id)); }
   function getEntityName(id) { return byId(state.entities, id)?.name || 'Registro não encontrado'; }
   function getEntitySubtitle(entity) { return entity?.subtitle || entity?.subtype || (entity?.kind === 'person' ? 'Pessoa' : 'Obra'); }
+  function relationEndpoints(relation) {
+    return { fromId:relation.fromEntityId || relation.personId || null, toId:relation.toEntityId || relation.workId || null };
+  }
+  function entityEligibilityRule(entityId, awardId) {
+    return state.entityEligibility.find(rule => rule.entityId === entityId && rule.awardId === awardId) || null;
+  }
+  function entityAllowedByEligibility(entityId, awardId, editionId, ruleOverride = null) {
+    const rule = ruleOverride || entityEligibilityRule(entityId, awardId);
+    if (!rule || !rule.mode || rule.mode === 'unrestricted' || rule.mode === 'recurring') return true;
+    const edition = byId(state.editions, editionId);
+    if (!edition || edition.awardId !== awardId) return false;
+    const ids = Array.isArray(rule.editionIds) ? rule.editionIds : (rule.editionId ? [rule.editionId] : []);
+    if (rule.mode === 'single') return ids.length === 1 && ids[0] === editionId;
+    if (rule.mode === 'custom') return ids.includes(editionId);
+    return true;
+  }
+  function eligibilityRuleLabel(rule, awardId) {
+    if (!rule || !rule.mode || rule.mode === 'unrestricted') return 'Sem restrição · todas as edições';
+    if (rule.mode === 'recurring') return 'Recorrente · todas as edições';
+    const ids = Array.isArray(rule.editionIds) ? rule.editionIds : (rule.editionId ? [rule.editionId] : []);
+    const labels = ids.map(id => editionLabel(id));
+    if (rule.mode === 'single') return labels.length ? `Edição única · ${labels[0]}` : 'Edição única · edição não selecionada';
+    return labels.length ? `Personalizada · ${labels.join(', ')}` : 'Personalizada · nenhuma edição selecionada';
+  }
+  function nominationEligibilityConflicts(nomination, personId = nomination.personId, workId = nomination.workId) {
+    const conflicts = [];
+    [personId, workId].filter(Boolean).forEach(entityId => {
+      if (!entityAllowedByEligibility(entityId, nomination.awardId, nomination.editionId)) conflicts.push(entityId);
+    });
+    return conflicts;
+  }
+  function combineEligibilityRulesForMerge(primary, secondary) {
+    const broad = rule => !rule || !rule.mode || rule.mode === 'unrestricted' || rule.mode === 'recurring';
+    if (broad(primary) && !broad(secondary)) return { mode:secondary.mode, editionIds:[...(secondary.editionIds||[])] };
+    if (!broad(primary) && broad(secondary)) return { mode:primary.mode, editionIds:[...(primary.editionIds||[])] };
+    if (broad(primary) && broad(secondary)) return { mode:primary.mode==='recurring'&&secondary.mode==='recurring'?'recurring':'unrestricted', editionIds:[] };
+    const a=Array.isArray(primary.editionIds)?primary.editionIds:(primary.editionId?[primary.editionId]:[]);
+    const b=Array.isArray(secondary.editionIds)?secondary.editionIds:(secondary.editionId?[secondary.editionId]:[]);
+    const common=a.filter(id=>b.includes(id));
+    return { mode:primary.mode==='single'&&secondary.mode==='single'&&common.length===1?'single':'custom', editionIds:common };
+  }
   function displayNomination(n) {
     const person = n.personId ? byId(state.entities, n.personId) : null;
     const work = n.workId ? byId(state.entities, n.workId) : null;
@@ -892,7 +956,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const groupBlocks = groups.map(group => ({ group, entries: entries.filter(ce => ce.groupId === group.id) }));
     if (ungrouped.length) groupBlocks.push({ group: { id: '', name: 'Sem grupo' }, entries: ungrouped });
     const orderedBlocks = groupBlocks.sort((a,b) => (a.group.order ?? 999) - (b.group.order ?? 999));
-    return `<div class="edition-toolbar"><div class="edition-select-wrap"><label>EDIÇÃO</label><select class="select edition-select" id="editionSelect">${editions.map(e => `<option value="${e.id}" ${e.id===edition.id?'selected':''}>${esc(e.name || e.year)}</option>`).join('')}</select><button class="icon-button" title="Editar edição" data-action="edit-edition" data-id="${edition.id}">✎</button><div class="card-reorder"><button title="Mover edição para cima" data-action="reorder-edition" data-id="${edition.id}" data-direction="-1">▲</button><button title="Mover edição para baixo" data-action="reorder-edition" data-id="${edition.id}" data-direction="1">▼</button></div><button class="tiny-action" title="Excluir edição" data-action="delete-edition" data-id="${edition.id}">×</button></div><div class="inline-controls"><button class="btn small" data-action="create-group">＋ Grupo</button><button class="btn small" data-action="create-edition">＋ Edição</button><button class="btn small" data-action="link-category">↗ Vincular existente</button><button class="btn small" data-action="bulk-categories">＋ Categorias em lote</button><button class="btn small primary" data-action="create-category">＋ Categoria</button></div></div><div class="award-quick-actions"><strong>ADICIONAR RAPIDAMENTE</strong><button class="quick-action-btn" data-action="create-category">＋ Categoria</button><button class="quick-action-btn" data-action="quick-add-person">＋ Artista / pessoa</button><button class="quick-action-btn" data-action="quick-add-work">＋ Álbum / produção</button></div>
+    return `<div class="edition-toolbar"><div class="edition-select-wrap"><label>EDIÇÃO</label><select class="select edition-select" id="editionSelect">${editions.map(e => `<option value="${e.id}" ${e.id===edition.id?'selected':''}>${esc(e.name || e.year)}</option>`).join('')}</select><button class="icon-button" title="Editar edição" data-action="edit-edition" data-id="${edition.id}">✎</button><div class="card-reorder"><button title="Mover edição para cima" data-action="reorder-edition" data-id="${edition.id}" data-direction="-1">▲</button><button title="Mover edição para baixo" data-action="reorder-edition" data-id="${edition.id}" data-direction="1">▼</button></div><button class="tiny-action" title="Excluir edição" data-action="delete-edition" data-id="${edition.id}">×</button></div><div class="inline-controls"><button class="btn small" data-action="create-group">＋ Grupo</button><button class="btn small" data-action="create-edition">＋ Edição</button><button class="btn small" data-action="link-category">↗ Vincular existente</button><button class="btn small" data-action="bulk-link-categories">↗ Vincular em lote</button><button class="btn small" data-action="bulk-categories">＋ Categorias em lote</button><button class="btn small primary" data-action="create-category">＋ Categoria</button></div></div><div class="award-quick-actions"><strong>ADICIONAR RAPIDAMENTE</strong><button class="quick-action-btn" data-action="create-category">＋ Categoria</button><button class="quick-action-btn" data-action="quick-add-person">＋ Artista / pessoa</button><button class="quick-action-btn" data-action="quick-add-work">＋ Álbum / produção</button></div>
       ${orderedBlocks.length ? orderedBlocks.map(block => renderCategoryGroup(block.group, block.entries, edition)).join('') : `<div class="empty-state"><div class="empty-symbol">▦</div><h3>Esta edição ainda está vazia</h3><p>Adicione grupos para organizar a premiação ou crie categorias diretamente.</p><div class="inline-controls" style="justify-content:center"><button class="btn" data-action="create-group">＋ Criar grupo</button><button class="btn primary" data-action="create-category">＋ Criar categoria</button></div></div>`}`;
   }
   function renderCategoryGroup(group, entries, edition) {
@@ -908,7 +972,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   }
   function renderNominee(n) {
     const data = displayNomination(n);
-    return `<div class="nominee-card ${n.winner?'winner':''}"><div class="nominee-thumb">${imageTag(data.image,data.title,'◇')}</div><div class="nominee-copy"><b>${esc(data.title)}</b><small>${esc(data.subtitle)}</small></div>${n.winner?'<span class="winner-mark" title="Vencedor">♛</span>':''}<div class="nominee-actions"><button class="tiny-action" title="Mover indicado para cima" data-action="reorder-nomination" data-id="${n.id}" data-direction="-1">↑</button><button class="tiny-action" title="Mover indicado para baixo" data-action="reorder-nomination" data-id="${n.id}" data-direction="1">↓</button><button class="tiny-action" title="${n.winner?'Remover vitória':'Marcar como vencedor'}" data-action="toggle-winner" data-id="${n.id}">${n.winner?'★':'☆'}</button><button class="tiny-action" title="Editar indicação" data-action="edit-nomination" data-id="${n.id}">✎</button><button class="tiny-action" title="Excluir indicação" data-action="delete-nomination" data-id="${n.id}">×</button></div></div>`;
+    const eligibilityConflicts=nominationEligibilityConflicts(n);
+    return `<div class="nominee-card ${n.winner?'winner':''}"><div class="nominee-thumb">${imageTag(data.image,data.title,'◇')}</div><div class="nominee-copy"><b>${esc(data.title)}</b><small>${esc(data.subtitle)}${eligibilityConflicts.length?' · ⚠ Fora da elegibilidade atual':''}</small></div>${n.winner?'<span class="winner-mark" title="Vencedor">♛</span>':''}<div class="nominee-actions"><button class="tiny-action" title="Mover indicado para cima" data-action="reorder-nomination" data-id="${n.id}" data-direction="-1">↑</button><button class="tiny-action" title="Mover indicado para baixo" data-action="reorder-nomination" data-id="${n.id}" data-direction="1">↓</button><button class="tiny-action" title="${n.winner?'Remover vitória':'Marcar como vencedor'}" data-action="toggle-winner" data-id="${n.id}">${n.winner?'★':'☆'}</button><button class="tiny-action" title="Editar indicação" data-action="edit-nomination" data-id="${n.id}">✎</button><button class="tiny-action" title="Excluir indicação" data-action="delete-nomination" data-id="${n.id}">×</button></div></div>`;
   }
 
   function renderAwardCatalogTab(award) {
@@ -916,7 +981,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const countPeople = awardEntities(award.id).filter(e => e.kind === 'person').length;
     const countWorks = awardEntities(award.id).filter(e => e.kind === 'work').length;
     return `<div class="catalog-toolbar"><div><h2>Indicados & Catálogo</h2><p class="lead" style="font-size:10px;margin-top:5px">Cadastre artistas, álbuns, músicas, filmes, séries e produções sem sair desta premiação.</p></div><div class="inline-controls"><button class="btn" data-action="open-duplicates">◇ Ver duplicatas</button><button class="btn" data-action="link-entity">↗ Vincular do catálogo geral</button><button class="btn" data-action="quick-add-person">＋ Artista / pessoa</button><button class="btn primary" data-action="quick-add-work">＋ Álbum / produção</button></div></div>
-      <div class="quick-summary"><div class="stat-box"><small>PESSOAS</small><strong>${countPeople}</strong></div><div class="stat-box"><small>OBRAS / PRODUÇÕES</small><strong>${countWorks}</strong></div><div class="stat-box"><small>VÍNCULOS</small><strong>${state.entityRelations.filter(r => linkedEntityIds(award.id).has(r.personId) || linkedEntityIds(award.id).has(r.workId)).length}</strong></div></div>
+      <div class="quick-summary"><div class="stat-box"><small>PESSOAS</small><strong>${countPeople}</strong></div><div class="stat-box"><small>OBRAS / PRODUÇÕES</small><strong>${countWorks}</strong></div><div class="stat-box"><small>VÍNCULOS</small><strong>${state.entityRelations.filter(r => {const endpoints=relationEndpoints(r);return linkedEntityIds(award.id).has(endpoints.fromId)||linkedEntityIds(award.id).has(endpoints.toId);}).length}</strong></div></div>
       <div class="catalog-toolbar"><div class="catalog-filters"><button class="filter-chip ${entityFilter==='all'?'active':''}" data-action="entity-filter" data-filter="all">Todos</button><button class="filter-chip ${entityFilter==='person'?'active':''}" data-action="entity-filter" data-filter="person">Pessoas</button><button class="filter-chip ${entityFilter==='work'?'active':''}" data-action="entity-filter" data-filter="work">Obras</button></div><span class="pill">${all.length} registros</span></div>
       ${all.length ? `<div class="entity-grid">${all.map(e => renderEntityCard(e)).join('')}</div>` : `<div class="empty-state"><div class="empty-symbol">◇</div><h3>Catálogo ainda vazio</h3><p>Cadastre artistas, criadores, álbuns, filmes, séries ou qualquer outro tipo de entidade.</p><div class="inline-controls" style="justify-content:center"><button class="btn" data-action="quick-add-person">Adicionar artista / pessoa</button><button class="btn primary" data-action="quick-add-work">Adicionar álbum / produção</button></div></div>`}`;
   }
@@ -937,7 +1002,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const first = catEntries.length ? editionLabel(catEntries[0].editionId) : 'Não definida';
     const latestAwardEdition = allAwardEditions.at(-1);
     const hasActive = Boolean(latestAwardEdition && categoryEdition(selected.id, latestAwardEdition.id)?.active);
-    return `<div class="section-head"><div><h2>Categorias · Histórico & Evolução</h2><p>Identidade histórica, vigência e relações entre categorias.</p></div><div class="inline-controls"><button class="btn small" data-action="bulk-categories">＋ Adicionar em lote</button><button class="btn primary" data-action="create-category">＋ Nova categoria</button></div></div>
+    return `<div class="section-head"><div><h2>Categorias · Histórico & Evolução</h2><p>Identidade histórica, vigência e relações entre categorias.</p></div><div class="inline-controls"><button class="btn small" data-action="bulk-link-categories">↗ Vincular em lote</button><button class="btn small" data-action="bulk-categories">＋ Adicionar em lote</button><button class="btn primary" data-action="create-category">＋ Nova categoria</button></div></div>
       <div class="history-layout"><section class="history-list"><div class="history-list-head"><b style="font-size:10px">Todas as categorias</b><span class="pill">${cats.length}</span></div><div class="history-list-items">${sorted(cats).map(c => { const count = state.categoryEditions.filter(ce => ce.categoryId===c.id).length; return `<button class="history-item ${c.id===selected.id?'active':''}" data-action="select-history-category" data-id="${c.id}"><span><b>${esc(c.name)}</b><small>${count} ${count===1?'edição':'edições'} · ${state.categoryLineage.some(l=>l.fromCategoryId===c.id||l.toCategoryId===c.id)?'com ramificação':'histórico'}</small></span><span style="color:${hasActive&&c.id===selected.id?'var(--green)':'var(--subtle)'}">›</span></button>`; }).join('')}</div></section>
       <section class="history-detail"><div class="inline-controls" style="justify-content:space-between"><span class="pill ${hasActive?'accent':''}">${hasActive?'ATIVA':'EXTINTA'}</span><div class="inline-controls"><button class="btn small" data-action="edit-category-master" data-id="${selected.id}">Editar</button><button class="btn small" data-action="split-category" data-id="${selected.id}">Dividir categoria</button>${hasActive?`<button class="btn small" data-action="end-category" data-id="${selected.id}">Encerrar</button>`:''}<button class="btn small danger" data-action="delete-category" data-id="${selected.id}">Excluir</button></div></div><h2 style="margin-top:14px">${esc(selected.name)}</h2><p class="detail-meta">Estreia: ${esc(first)} · ${catEntries.length} edição(ões) registrada(s)</p><div class="timeline">${allAwardEditions.map(edition => { const ce = categoryEdition(selected.id, edition.id); const noms = ce ? state.nominations.filter(n=>n.categoryEditionId===ce.id) : []; const winners = noms.filter(n=>n.winner).map(n=>displayNomination(n).title); return `<div class="timeline-row ${ce?.active?'active':''}"><b>${esc(edition.name || edition.year)}</b><small>${ce ? (ce.active ? `Ativa · ${esc(ce.displayName || selected.name)}` : 'Registro histórico inativo') : 'Não existiu nesta edição'}${noms.length ? `<br>${noms.length} indicações · ${winners.length ? `Vencedor(es): ${esc(winners.join(', '))}` : 'Sem vencedor marcado'}` : ''}</small></div>`; }).join('')}</div>
         ${(lineageOut.length || lineageIn.length) ? `<div class="lineage-box"><b style="color:var(--text)">Relações históricas</b><br>${lineageIn.map(l=>`Originada de “${esc(byId(state.categories,l.fromCategoryId)?.name || 'Categoria removida')}” por ${esc(l.type)} a partir de ${esc(editionLabel(l.effectiveEditionId))}.`).concat(lineageOut.map(l=>`Deu origem a “${esc(byId(state.categories,l.toCategoryId)?.name || 'Categoria removida')}” por ${esc(l.type)} a partir de ${esc(editionLabel(l.effectiveEditionId))}.`)).join('<br>')}</div>` : ''}
@@ -1043,7 +1108,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   }
   function openDuplicateManager() {
     const pairs=findDuplicateEntities();
-    showModal({title:'Possíveis duplicatas',eyebrow:'HIGIENE DO CATÁLOGO',wide:true,noSubmit:true,body:`<p class="lead" style="font-size:10px;margin-bottom:14px">O Premium compara nomes semelhantes dentro do mesmo modelo de entidade. A sugestão não é uma decisão automática: revise antes de mesclar.</p>${pairs.length?`<div class="duplicate-list">${pairs.map((pair,i)=>`<article class="duplicate-pair"><div class="duplicate-entities"><div><b>${esc(pair.a.name)}</b><small>${esc(pair.a.subtype||'Pessoa/Obra')} · ${esc(pair.a.id.slice(0,18))}</small></div><span class="duplicate-score">${Math.round(pair.score*100)}%</span><div><b>${esc(pair.b.name)}</b><small>${esc(pair.b.subtype||'Pessoa/Obra')} · ${esc(pair.b.id.slice(0,18))}</small></div></div><div class="inline-controls"><button class="btn small primary" data-action="merge-entities" data-keep="${pair.a.id}" data-merge="${pair.b.id}">Manter “${esc(pair.a.name)}”</button><button class="btn small" data-action="merge-entities" data-keep="${pair.b.id}" data-merge="${pair.a.id}">Manter “${esc(pair.b.name)}”</button></div></article>`).join('')}</div>`:`<div class="empty-state"><div class="empty-symbol">✓</div><h3>Nenhuma duplicata provável</h3><p>Não foram encontradas entidades com nomes suficientemente semelhantes.</p></div>`}`});
+    showModal({title:'Possíveis duplicatas',eyebrow:'HIGIENE DO CATÁLOGO',wide:true,noSubmit:true,body:`<p class="lead" style="font-size:10px;margin-bottom:14px">O Premium compara nomes semelhantes dentro do mesmo modelo de entidade. A sugestão não é uma decisão automática: revise antes de mesclar. Regras de elegibilidade das duas fichas são combinadas conservadoramente, mantendo apenas as edições permitidas por ambas quando houver conflito.</p>${pairs.length?`<div class="duplicate-list">${pairs.map((pair,i)=>`<article class="duplicate-pair"><div class="duplicate-entities"><div><b>${esc(pair.a.name)}</b><small>${esc(pair.a.subtype||'Pessoa/Obra')} · ${esc(pair.a.id.slice(0,18))}</small></div><span class="duplicate-score">${Math.round(pair.score*100)}%</span><div><b>${esc(pair.b.name)}</b><small>${esc(pair.b.subtype||'Pessoa/Obra')} · ${esc(pair.b.id.slice(0,18))}</small></div></div><div class="inline-controls"><button class="btn small primary" data-action="merge-entities" data-keep="${pair.a.id}" data-merge="${pair.b.id}">Manter “${esc(pair.a.name)}”</button><button class="btn small" data-action="merge-entities" data-keep="${pair.b.id}" data-merge="${pair.a.id}">Manter “${esc(pair.b.name)}”</button></div></article>`).join('')}</div>`:`<div class="empty-state"><div class="empty-symbol">✓</div><h3>Nenhuma duplicata provável</h3><p>Não foram encontradas entidades com nomes suficientemente semelhantes.</p></div>`}`});
   }
   async function mergeEntities(keepId,mergeId) {
     const keep=byId(state.entities,keepId),merge=byId(state.entities,mergeId);if(!keep||!merge||keep.kind!==merge.kind)throw new Error('Selecione dois registros compatíveis.');
@@ -1052,11 +1117,17 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     if(!keep.subtitle&&merge.subtitle)keep.subtitle=merge.subtitle;
     if(!keep.description&&merge.description)keep.description=merge.description;
     keep.metadata={...(merge.metadata||{}),...(keep.metadata||{})};
-    state.nominations.forEach(n=>{if(n.personId===mergeId)n.personId=keepId;if(n.workId===mergeId)n.workId=keepId;});
-    state.entityRelations.forEach(r=>{if(r.personId===mergeId)r.personId=keepId;if(r.workId===mergeId)r.workId=keepId;});
+    state.nominations.forEach(n=>{if(n.personId===mergeId)n.personId=keepId;if(n.workId===mergeId)n.workId=keepId;if(Array.isArray(n.eligibilityOverrideEntityIds))n.eligibilityOverrideEntityIds=[...new Set(n.eligibilityOverrideEntityIds.map(id=>id===mergeId?keepId:id))];});
+    state.entityRelations.forEach(r=>{if(r.personId===mergeId)r.personId=keepId;if(r.workId===mergeId)r.workId=keepId;if(r.fromEntityId===mergeId)r.fromEntityId=keepId;if(r.toEntityId===mergeId)r.toEntityId=keepId;});
     state.entityAwards.filter(l=>l.entityId===mergeId).forEach(l=>{if(!state.entityAwards.some(x=>x.awardId===l.awardId&&x.entityId===keepId))state.entityAwards.push({id:uid('entityAward'),awardId:l.awardId,entityId:keepId});});
+    state.entityEligibility.filter(r=>r.entityId===mergeId).forEach(rule=>{
+      const keptRule=entityEligibilityRule(keepId,rule.awardId);
+      if(!keptRule) state.entityEligibility.push({...rule,id:uid('eligibility'),entityId:keepId});
+      else Object.assign(keptRule,combineEligibilityRulesForMerge(keptRule,rule),{updatedAt:Date.now()});
+    });
+    state.entityEligibility=state.entityEligibility.filter(r=>r.entityId!==mergeId);
     const seenNoms=new Map();state.nominations.forEach(n=>{const key=[n.awardId,n.categoryEditionId,n.personId||'',n.workId||''].join('|');if(seenNoms.has(key)){const first=seenNoms.get(key);if(n.winner)first.winner=true;state.nominations=state.nominations.filter(x=>x.id!==n.id);}else seenNoms.set(key,n);});
-    const seenRelations=new Set();state.entityRelations=state.entityRelations.filter(r=>{const key=[r.personId,r.workId,normalizedName(r.role)].join('|');if(seenRelations.has(key))return false;seenRelations.add(key);return true;});
+    const seenRelations=new Set();state.entityRelations=state.entityRelations.filter(r=>{const e=relationEndpoints(r);const key=[e.fromId,e.toId,normalizedName(r.role),normalizedName(r.inverseRole)].join('|');if(seenRelations.has(key))return false;seenRelations.add(key);return true;});
     addToTrash('entity-merged',merge.name,{entities:[merge]});
     state.entities=state.entities.filter(e=>e.id!==mergeId);state.entityAwards=state.entityAwards.filter(l=>l.entityId!==mergeId);
     await saveState();closeModal();render();toast(`“${merge.name}” foi mesclado em “${keep.name}”.`);
@@ -1067,7 +1138,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       <div class="data-tools-grid">
         <section class="data-tool-card"><div class="tool-icon">◈</div><h3>Backup completo JSON</h3><p>Inclui todas as tabelas, imagens locais em Base64, lixeira e histórico de alterações. É o formato recomendado para restauração integral.</p><div class="inline-controls"><button class="btn primary" data-action="export-backup">↓ Exportar JSON</button><button class="btn" data-action="import-backup">↑ Restaurar JSON</button></div></section>
         <section class="data-tool-card"><div class="tool-icon">▦</div><h3>Planilha Excel</h3><p>Exporta premiações, edições, categorias, entidades, relações e indicações em abas separadas. Imagens binárias ficam no backup JSON.</p><div class="inline-controls"><button class="btn primary" data-action="export-xlsx">↓ Exportar Excel</button><button class="btn" data-action="import-xlsx">↑ Importar Excel</button></div><small class="hint">Requer conexão para carregar a biblioteca de planilhas. Se indisponível, use CSV ou JSON.</small></section>
-        <section class="data-tool-card"><div class="tool-icon">⇄</div><h3>Importação CSV em lote</h3><p>Importe pessoas/obras, categorias ou indicações usando cabeçalhos documentados. Novas pessoas e obras podem ser criadas automaticamente durante a importação de indicações.</p><div class="form-grid"><div><label class="field-label">Tabela para exportar</label><select class="select" id="csvExportType"><option value="nominations">Indicações</option><option value="entities">Pessoas e obras</option><option value="categories">Categorias por edição</option><option value="awards">Premiações</option><option value="editions">Edições</option></select></div><div><label class="field-label">Modelo para importação</label><select class="select" id="csvTemplateType"><option value="entities">Pessoas e obras</option><option value="categories">Categorias por edição</option><option value="nominations">Indicações</option></select></div></div><div class="inline-controls"><button class="btn primary" data-action="open-csv-import">Importar CSV</button><button class="btn" data-action="export-csv">↓ Exportar CSV</button><button class="btn" data-action="download-csv-template">↓ Modelos CSV</button></div></section>
+        <section class="data-tool-card"><div class="tool-icon">⇄</div><h3>Importação CSV em lote</h3><p>Importe pessoas/obras, categorias ou indicações usando cabeçalhos documentados. Novas pessoas e obras podem ser criadas automaticamente durante a importação de indicações.</p><div class="form-grid"><div><label class="field-label">Tabela para exportar</label><select class="select" id="csvExportType"><option value="nominations">Indicações</option><option value="entities">Pessoas e obras</option><option value="categories">Categorias por edição</option><option value="awards">Premiações</option><option value="editions">Edições</option><option value="eligibility">Regras de elegibilidade</option></select></div><div><label class="field-label">Modelo para importação</label><select class="select" id="csvTemplateType"><option value="entities">Pessoas e obras</option><option value="categories">Categorias por edição</option><option value="nominations">Indicações</option></select></div></div><div class="inline-controls"><button class="btn primary" data-action="open-csv-import">Importar CSV</button><button class="btn" data-action="export-csv">↓ Exportar CSV</button><button class="btn" data-action="download-csv-template">↓ Modelos CSV</button></div></section>
         <section class="data-tool-card"><div class="tool-icon">▤</div><h3>Relatórios em PDF</h3><p>Gere relatórios imprimíveis da visão global ou de uma premiação específica. No diálogo de impressão, escolha “Salvar como PDF”.</p><div class="form-grid"><div class="full"><label class="field-label">Escopo do relatório</label><select class="select" id="reportScopeSelect"><option value="global">Todas as premiações</option>${awardOptions}</select></div></div><button class="btn primary" data-action="prepare-report">Gerar relatório</button></section>
       </div>
       <div class="data-info"><b>Recomendação de segurança</b><p>Use o JSON como backup principal, especialmente quando houver muitas imagens. Excel e CSV são formatos de intercâmbio tabular; eles não preservam todos os detalhes binários e registros de auditoria aninhados.</p></div>`;
@@ -1137,6 +1208,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     else if(type==='nominations'){headers=['id','premiacao','edicao','categoria','pessoa','obra','vencedor','ordem'];rows=state.nominations.map(n=>{const a=byId(state.awards,n.awardId),e=byId(state.editions,n.editionId),ce=byId(state.categoryEditions,n.categoryEditionId),c=ce?byId(state.categories,ce.categoryId):null;return [n.id,a?.name||'',e?.name||e?.year||'',ce?.displayName||c?.name||'',n.personId?getEntityName(n.personId):'',n.workId?getEntityName(n.workId):'',!!n.winner,n.order];});}
     else if(type==='awards'){headers=['id','nome','nicho','descricao','cor','icone'];rows=state.awards.map(a=>[a.id,a.name,a.niche,a.description,a.color,a.icon]);}
     else if(type==='editions'){headers=['id','premiacao','nome','ano','ordem'];rows=state.editions.map(e=>[e.id,byId(state.awards,e.awardId)?.name||'',e.name,e.year,e.order]);}
+    else if(type==='eligibility'){headers=['id','premiacao','entidade','modalidade','edicoesIDs'];rows=state.entityEligibility.map(r=>[r.id,byId(state.awards,r.awardId)?.name||'',getEntityName(r.entityId),r.mode,(r.editionIds||[]).join('|')]);}
     else throw new Error('Tipo de CSV não reconhecido.');
     const csv='\uFEFF'+[headers,...rows].map(row=>row.map(csvEncode).join(',')).join('\r\n');
     downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),`premium-${type}-${new Date().toISOString().slice(0,10)}.csv`);toast('Arquivo CSV exportado.');
@@ -1146,7 +1218,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const templates={
       entities:[['tipo','nome','subtipo','subtitulo','descricao','metadadosJSON','imagemURL'],['pessoa','Nome da Pessoa','Cantor','Artista pop','Descrição','{"país":"Brasil"}','https://exemplo.com/imagem.jpg'],['obra','Nome da Obra','Álbum','Álbum de estúdio','Descrição','{"ano":"2026"}','']],
       categories:[['edicao','categoria','grupo','ordem','minIndicados','maxIndicados','maxVencedores','empatesPermitidos','elegibilidade'],['2026','Melhor Álbum','Música','1','3','8','1','false','Obras lançadas em 2026']],
-      nominations:[['edicao','categoria','pessoa','obra','vencedor','ordem'],['2026','Melhor Álbum','Artista Exemplo','Álbum Exemplo','true','1']]
+      nominations:[['edicao','categoria','pessoa','obra','vencedor','ordem','excecaoElegibilidade'],['2026','Melhor Álbum','Artista Exemplo','Álbum Exemplo','true','1','false']]
     };
     const csv='\uFEFF'+templates[type].map(row=>row.map(csvEncode).join(',')).join('\r\n');
     downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),`premium-modelo-${type}.csv`);
@@ -1155,7 +1227,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     if(!pendingCsvRows?.length)throw new Error('Selecione e valide um arquivo CSV antes de importar.');
     const data=new FormData(form),type=String(data.get('csvType')||'entities'),awardId=String(data.get('awardId')||'');
     if(!byId(state.awards,awardId))throw new Error('Selecione uma premiação de destino válida.');
-    let created=0,updated=0,skipped=0;
+    let created=0,updated=0,skipped=0,eligibilityBlocked=0;
     if(type==='entities'){
       pendingCsvRows.forEach(row=>{
         const name=csvGet(row,'nome','name');if(!name){skipped++;return;}
@@ -1194,12 +1266,15 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
         if(workName&&!work){work={id:uid('entity'),kind:'work',subtype:'Obra',name:workName,subtitle:'',description:'',metadata:{},image:null,order:state.entities.length,createdAt:Date.now()};state.entities.push(work);created++;}
         const duplicate=state.nominations.some(n=>n.categoryEditionId===ce.id&&n.personId===(person?.id||null)&&n.workId===(work?.id||null));if(duplicate){skipped++;return;}
         if(ce.maxNominees&&state.nominations.filter(n=>n.categoryEditionId===ce.id).length>=ce.maxNominees){skipped++;return;}
+        const conflictIds=[person,work].filter(Boolean).map(e=>e.id).filter(id=>!entityAllowedByEligibility(id,awardId,edition.id));
+        const explicitException=/^(true|1|sim|yes)$/i.test(csvGet(row,'excecaoElegibilidade','eligibilityOverride','override'));
+        if(conflictIds.length&&!explicitException){skipped++;eligibilityBlocked++;return;}
         const winnerFlag=/^(true|1|sim|yes|vencedor)$/i.test(csvGet(row,'vencedor','winner'));const winnerCount=state.nominations.filter(n=>n.categoryEditionId===ce.id&&n.winner).length;const winnerLimit=ce.maxWinners??(ce.allowTies?0:1);if(winnerFlag&&(!ce.allowTies&&winnerCount>=1||(winnerLimit>0&&winnerCount>=winnerLimit))){skipped++;return;}
-        state.nominations.push({id:uid('nomination'),awardId,editionId:edition.id,categoryEditionId:ce.id,personId:person?.id||null,workId:work?.id||null,winner:winnerFlag,order:Number(csvGet(row,'ordem','order'))||state.nominations.filter(n=>n.categoryEditionId===ce.id).length});
+        state.nominations.push({id:uid('nomination'),awardId,editionId:edition.id,categoryEditionId:ce.id,personId:person?.id||null,workId:work?.id||null,winner:winnerFlag,eligibilityOverrideEntityIds:conflictIds,order:Number(csvGet(row,'ordem','order'))||state.nominations.filter(n=>n.categoryEditionId===ce.id).length});
         [person,work].filter(Boolean).forEach(e=>{if(!state.entityAwards.some(l=>l.awardId===awardId&&l.entityId===e.id))state.entityAwards.push({id:uid('entityAward'),awardId,entityId:e.id});});created++;
       });
     }
-    await saveState();pendingCsvRows=null;closeModal();render();toast(`Importação concluída: ${created} criado(s), ${updated} atualizado(s), ${skipped} ignorado(s).`);
+    await saveState();pendingCsvRows=null;closeModal();render();toast(`Importação concluída: ${created} criado(s), ${updated} atualizado(s), ${skipped} ignorado(s)${eligibilityBlocked?` · ${eligibilityBlocked} fora da elegibilidade (use a coluna excecaoElegibilidade=true para permitir)`:''}.`);
   }
   async function ensureXlsxLibrary() {
     if (window.XLSX) return window.XLSX;
@@ -1229,6 +1304,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       Entidades:state.entities.map(({image,...r})=>({...r,metadataJSON:JSON.stringify(r.metadata||{}),imageURL:image?.type==='url'?image.value:''})),
       VinculosPremiacao:state.entityAwards,
       Relacionamentos:state.entityRelations,
+      RegrasElegibilidade:state.entityEligibility,
       Indicacoes:state.nominations
     };
     Object.entries(sheets).forEach(([name,rows])=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{aviso:'Sem registros'}]),name));
@@ -1239,7 +1315,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     await ensureXlsxLibrary();
     const data=await file.arrayBuffer(),wb=XLSX.read(data,{type:'array'});
     const get=name=>wb.Sheets[name]?XLSX.utils.sheet_to_json(wb.Sheets[name],{defval:''}):null;
-    const mapping={awards:'Premiacoes',editions:'Edicoes',groups:'Grupos',categories:'Categorias',categoryEditions:'CategoriaEdicao',categoryLineage:'Linhagem',entityAwards:'VinculosPremiacao',entityRelations:'Relacionamentos',nominations:'Indicacoes'};
+    const mapping={awards:'Premiacoes',editions:'Edicoes',groups:'Grupos',categories:'Categorias',categoryEditions:'CategoriaEdicao',categoryLineage:'Linhagem',entityAwards:'VinculosPremiacao',entityRelations:'Relacionamentos',entityEligibility:'RegrasElegibilidade',nominations:'Indicacoes'};
     const imported={};
     Object.entries(mapping).forEach(([key,sheet])=>{const rows=get(sheet);if(rows)imported[key]=rows;});
     const entityRows=get('Entidades');if(entityRows)imported.entities=entityRows;
@@ -1249,7 +1325,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     state.awards=imported.awards.map(r=>({...r,image:r.imageURL?{type:'url',value:r.imageURL}:null}));
     state.editions=imported.editions;state.groups=imported.groups||[];state.categories=imported.categories;state.categoryEditions=imported.categoryEditions||[];state.categoryLineage=imported.categoryLineage||[];
     state.entities=imported.entities.map(r=>{let metadata={};try{metadata=typeof r.metadataJSON==='string'?JSON.parse(r.metadataJSON):r.metadata||{};}catch{}return {...r,metadata,image:r.imageURL?{type:'url',value:r.imageURL}:null};});
-    state.entityAwards=imported.entityAwards||[];state.entityRelations=imported.entityRelations||[];state.nominations=imported.nominations.map(n=>({...n,winner:bool(n.winner)}));
+    state.entityAwards=imported.entityAwards||[];state.entityRelations=imported.entityRelations||[];if(imported.entityEligibility)state.entityEligibility=imported.entityEligibility.filter(r=>r.entityId&&r.awardId&&r.mode);state.nominations=imported.nominations.map(n=>({...n,winner:bool(n.winner)}));
     await saveState();route={page:'home',awardId:null};render();toast('Planilha Excel importada. Confirme os dados e faça um backup JSON completo.');
   }
   function printReport() { window.print(); }
@@ -1305,8 +1381,31 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const edition = currentEdition();
     const available = awardCategories(award.id).filter(category => !categoryEdition(category.id, edition.id));
     const groups = sorted(state.groups.filter(g=>g.awardId===award.id));
-    showModal({ title:'Vincular categoria existente', eyebrow:'CONTINUIDADE HISTÓRICA', form:'category-link', submit:'Vincular à edição', body:`<div class="form-grid"><div class="full"><label class="field-label">Categoria *</label><select class="select" name="categoryId" required>${available.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>${available.length?'':'<p class="hint">Todas as categorias já estão vinculadas a esta edição. Crie uma nova categoria ou escolha outra edição.</p>'}</div><div><label class="field-label">Grupo nesta edição</label><select class="select" name="groupId"><option value="">Sem grupo</option>${groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div><div><label class="field-label">Ordem nesta edição</label><input class="field" name="order" type="number" min="0" value="${state.categoryEditions.filter(ce=>ce.editionId===edition.id).length}"></div></div><p class="hint">Use esta opção para manter a mesma categoria ao longo de várias edições. A identidade e a linha do tempo permanecem conectadas.</p>` });
+    showModal({ title:'Vincular categoria existente', eyebrow:'CONTINUIDADE HISTÓRICA', form:'category-link', submit:'Vincular à edição', body:`<div class="form-grid"><div class="full"><label class="field-label">Categoria *</label><select class="select" name="categoryId" required>${available.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>${available.length?'':'<p class="hint">Todas as categorias já estão vinculadas a esta edição. Crie uma nova categoria ou escolha outra edição.</p>'}</div><div><label class="field-label">Grupo nesta edição</label><select class="select" name="groupId"><option value="">Sem grupo</option>${groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div><div><label class="field-label">Ordem nesta edição</label><input class="field" name="order" type="number" min="0" value="${state.categoryEditions.filter(ce=>ce.editionId===edition.id).length}"></div></div><p class="hint">Use esta opção para vincular uma categoria. Para vincular várias de uma vez, use “Vincular em lote”. A identidade e a linha do tempo permanecem conectadas.</p>` });
     if (!available.length) $('button[form="dialogForm"]')?.setAttribute('disabled','disabled');
+  }
+
+  function categoryLinkBatchRowMarkup() {
+    const award = currentAward();
+    const editions = awardEditions(award.id);
+    const groups = sorted(state.groups.filter(g=>g.awardId===award.id));
+    const categories = sorted(awardCategories(award.id), 'order');
+    const defaultEditionId = selectedEditionId || editions.at(-1)?.id || '';
+    return `<div class="bulk-category-link-row">
+      <div class="bulk-link-category"><label class="field-label">Categoria existente *</label><select class="select" name="linkCategoryId" required><option value="">Selecione uma categoria</option>${categories.map(c=>{const count=state.categoryEditions.filter(ce=>ce.categoryId===c.id).length;return `<option value="${c.id}">${esc(c.name)} · ${count} ${count===1?'edição':'edições'}</option>`;}).join('')}</select></div>
+      <div><label class="field-label">Vincular à edição *</label><select class="select" name="linkEditionId" required>${editions.map(e=>`<option value="${e.id}" ${e.id===defaultEditionId?'selected':''}>${esc(e.name||e.year)}</option>`).join('')}</select></div>
+      <div><label class="field-label">Grupo nesta edição</label><select class="select" name="linkGroupId"><option value="">Sem grupo</option>${groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
+      <button type="button" class="bulk-cat-remove bulk-link-remove" data-bulk-link-remove-row title="Remover linha" aria-label="Remover linha">×</button>
+    </div>`;
+  }
+
+  function openCategoryLinkBatchForm() {
+    const award=currentAward();
+    const editions=awardEditions(award.id);
+    const categories=awardCategories(award.id);
+    if(!editions.length){toast('Crie uma edição antes de vincular categorias.','error');return;}
+    if(!categories.length){toast('Cadastre pelo menos uma categoria antes de vinculá-la em lote.','error');return;}
+    showModal({title:'Vincular categorias em lote',eyebrow:'CONTINUIDADE HISTÓRICA',form:'category-link-batch',submit:'Vincular categorias',wide:true,body:`<p class="bulk-link-intro">Selecione categorias que já existem e indique em qual edição cada uma deve aparecer. Você pode misturar edições no mesmo lote e escolher um grupo diferente para cada vínculo. A categoria original e suas indicações anteriores não serão alteradas.</p><div class="inline-controls" style="justify-content:space-between;margin-bottom:9px"><b style="font-size:10px">VÍNCULOS A CRIAR</b><button type="button" class="btn small" data-bulk-link-add-row>＋ Adicionar linha</button></div><div class="bulk-category-link-rows" id="bulkCategoryLinkRows">${categoryLinkBatchRowMarkup()}</div><p class="hint">Uma mesma categoria pode ser vinculada a várias edições. O Premium evita criar duas associações da mesma categoria na mesma edição; vínculos que já existirem serão ignorados.</p>`});
   }
 
   function openCategoryForm(ce = null, category = null, defaultGroupId = null) {
@@ -1357,15 +1456,50 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     $('#dialogForm').dataset.id = entity?.id || '';
     $('#dialogForm').dataset.awardId = awardId || '';
   }
+  function eligibilityEditionControlsMarkup(awardId, rule = null) {
+    const editions = awardEditions(awardId);
+    const selectedIds = Array.isArray(rule?.editionIds) ? rule.editionIds : (rule?.editionId ? [rule.editionId] : []);
+    const singleId = selectedIds[0] || editions[0]?.id || '';
+    return `<div id="eligibilityEditionControls">
+      <div class="eligibility-mode-panel" id="eligibilitySinglePanel" hidden><label class="field-label">Única edição permitida *</label><select class="select" name="singleEditionId">${editions.map(e=>`<option value="${e.id}" ${e.id===singleId?'selected':''}>${esc(e.name||e.year)}</option>`).join('')}</select></div>
+      <div class="eligibility-mode-panel" id="eligibilityCustomPanel" hidden><label class="field-label">Edições permitidas *</label><div class="eligibility-edition-list">${editions.map(e=>`<label><input type="checkbox" name="eligibleEditionIds" value="${e.id}" ${selectedIds.includes(e.id)?'checked':''}> ${esc(e.name||e.year)}</label>`).join('')}</div></div>
+      ${editions.length?'':'<p class="hint">Esta premiação ainda não possui edições. Crie uma edição antes de definir uma regra limitada.</p>'}
+    </div>`;
+  }
+  function syncEligibilityModePanels() {
+    const mode=$('#eligibilityMode')?.value || 'unrestricted';
+    const single=$('#eligibilitySinglePanel'), custom=$('#eligibilityCustomPanel');
+    if(single) single.hidden=mode!=='single';
+    if(custom) custom.hidden=mode!=='custom';
+    const hint=$('#eligibilityModeHint');
+    if(hint) hint.textContent=({unrestricted:'A entidade poderá ser indicada em qualquer edição desta premiação.',recurring:'A entidade poderá concorrer em todas as edições, inclusive nas futuras.',single:'A entidade só poderá concorrer na edição escolhida.',custom:'A entidade só poderá concorrer nas edições marcadas abaixo.'})[mode] || '';
+  }
+  function refreshEligibilityEditionControls(awardId) {
+    const target=$('#eligibilityEditionControls');
+    if(!target)return;
+    target.outerHTML=eligibilityEditionControlsMarkup(awardId,null);
+    syncEligibilityModePanels();
+  }
+  function openEntityEligibilityForm(entity, awardId = null) {
+    const linkedAwardIds=new Set([...state.entityAwards.filter(x=>x.entityId===entity.id).map(x=>x.awardId),...state.nominations.filter(n=>n.personId===entity.id||n.workId===entity.id).map(n=>n.awardId),...state.entityEligibility.filter(x=>x.entityId===entity.id).map(x=>x.awardId)]);
+    const availableAwards=sorted(state.awards);
+    const chosenAwardId=awardId || (availableAwards.some(a=>a.id===currentAward()?.id)?currentAward().id:availableAwards.find(a=>linkedAwardIds.has(a.id))?.id) || availableAwards[0]?.id;
+    const existing=entityEligibilityRule(entity.id,chosenAwardId);
+    const awardOptions=availableAwards.map(a=>`<option value="${a.id}" ${a.id===chosenAwardId?'selected':''}>${esc(a.name)}${linkedAwardIds.has(a.id)?' · vinculada':''}</option>`).join('');
+    showModal({title:'Elegibilidade da entidade',eyebrow:'REGRA POR PREMIAÇÃO',form:'eligibility',submit:'Salvar regra',wide:true,body:`<div class="form-grid"><div class="full"><div class="eligibility-card"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))} · O cadastro e os relacionamentos do catálogo não serão alterados por esta regra.</small></div></div><div class="full"><label class="field-label">Premiação *</label><select class="select" name="awardId" id="eligibilityAwardSelect" required>${awardOptions}</select></div><div class="full"><label class="field-label">Como esta entidade pode concorrer?</label><select class="select" name="mode" id="eligibilityMode"><option value="unrestricted" ${(existing?.mode||'unrestricted')==='unrestricted'?'selected':''}>Sem restrição — qualquer edição</option><option value="recurring" ${existing?.mode==='recurring'?'selected':''}>Recorrente — todas as edições</option><option value="single" ${existing?.mode==='single'?'selected':''}>Edição única — somente uma edição</option><option value="custom" ${existing?.mode==='custom'?'selected':''}>Personalizada — escolher edições</option></select><div class="hint" id="eligibilityModeHint"></div></div><div class="full">${eligibilityEditionControlsMarkup(chosenAwardId,existing)}</div><div class="full"><div class="hint"><b>Importante:</b> a regra vale somente para esta premiação. A mesma pessoa, programa, álbum ou filme pode ter outra regra em outra premiação. Indicações já registradas nunca serão apagadas; se ficarem fora da nova regra, serão preservadas como histórico.</div></div></div>`});
+    $('#dialogForm').dataset.entityId=entity.id;
+    syncEligibilityModePanels();
+  }
   function openNominationForm(ce, nomination = null, prefillEntityId = null) {
     const award = currentAward();
     const entities = awardEntities(award.id);
     const people = entities.filter(e=>e.kind==='person');
     const works = entities.filter(e=>e.kind==='work');
-    const personOpts = people.map(e=>`<option value="${e.id}" ${nomination?.personId===e.id || (!nomination && prefillEntityId===e.id)?'selected':''}>${esc(e.name)} · ${esc(e.subtype||'Pessoa')}</option>`).join('');
-    const workOpts = works.map(e=>`<option value="${e.id}" ${nomination?.workId===e.id || (!nomination && prefillEntityId===e.id)?'selected':''}>${esc(e.name)} · ${esc(e.subtype||'Obra')}</option>`).join('');
+    const optionLabel = e => `${e.name} · ${e.subtype|| (e.kind==='person'?'Pessoa':'Obra')}${entityAllowedByEligibility(e.id,award.id,ce.editionId)?'':' · ⚠ fora da regra'}`;
+    const personOpts = people.map(e=>`<option value="${e.id}" ${nomination?.personId===e.id || (!nomination && prefillEntityId===e.id)?'selected':''}>${esc(optionLabel(e))}</option>`).join('');
+    const workOpts = works.map(e=>`<option value="${e.id}" ${nomination?.workId===e.id || (!nomination && prefillEntityId===e.id)?'selected':''}>${esc(optionLabel(e))}</option>`).join('');
     const category = categoryByEditionId(ce.id);
-    showModal({ title: nomination?'Editar indicação':'Adicionar indicado', eyebrow:`${esc(ce.displayName || category?.name || 'CATEGORIA')}`, form:'nomination', submit:nomination?'Salvar indicação':'Adicionar indicado', body:`<div class="form-grid"><div class="full"><label class="field-label">Pessoa / artista / criador</label><select class="select" name="personId"><option value="">Nenhuma pessoa</option>${personOpts}</select></div><div class="full"><label class="field-label">Obra / produção</label><select class="select" name="workId"><option value="">Nenhuma obra</option>${workOpts}</select></div><div class="full"><label style="display:flex;align-items:center;gap:9px;color:var(--muted);font-size:10px"><input type="checkbox" name="winner" ${nomination?.winner?'checked':''}> Marcar como vencedor</label></div><div class="full"><div class="quick-create-row"><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="person">＋ Cadastrar artista / pessoa</button><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="work">＋ Cadastrar álbum / produção</button></div><div class="hint">Você pode indicar somente uma pessoa, somente uma obra ou combinar as duas. Ao cadastrar aqui, o Premium retorna automaticamente para esta indicação.</div></div></div>` });
+    showModal({ title: nomination?'Editar indicação':'Adicionar indicado', eyebrow:`${esc(ce.displayName || category?.name || 'CATEGORIA')}`, form:'nomination', submit:nomination?'Salvar indicação':'Adicionar indicado', body:`<div class="form-grid"><div class="full"><label class="field-label">Pessoa / artista / criador</label><select class="select" name="personId"><option value="">Nenhuma pessoa</option>${personOpts}</select></div><div class="full"><label class="field-label">Obra / produção</label><select class="select" name="workId"><option value="">Nenhuma obra</option>${workOpts}</select></div><div class="full"><label style="display:flex;align-items:center;gap:9px;color:var(--muted);font-size:10px"><input type="checkbox" name="winner" ${nomination?.winner?'checked':''}> Marcar como vencedor</label></div><div class="full"><div class="quick-create-row"><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="person">＋ Cadastrar artista / pessoa</button><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="work">＋ Cadastrar álbum / produção</button></div><div class="hint">Você pode indicar somente uma pessoa, somente uma obra ou combinar as duas. A regra de elegibilidade é conferida ao salvar. Opções marcadas com ⚠ estão fora da regra configurada; o sistema pedirá confirmação caso queira abrir uma exceção.</div></div></div>` });
     $('#dialogForm').dataset.id = nomination?.id || '';
     $('#dialogForm').dataset.categoryEditionId = ce.id;
   }
@@ -1394,22 +1528,28 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
 
   function openEntityProfile(entity) {
     const award = route.page==='award' ? currentAward() : null;
-    const rels = state.entityRelations.filter(r => entity.kind==='person' ? r.personId===entity.id : r.workId===entity.id);
-    const linked = rels.map(r => entity.kind==='person' ? { other:byId(state.entities,r.workId), role:r.role, id:r.id } : { other:byId(state.entities,r.personId), role:r.role, id:r.id }).filter(r=>r.other);
+    const rels = state.entityRelations.filter(r => {const endpoints=relationEndpoints(r);return endpoints.fromId===entity.id||endpoints.toId===entity.id;});
+    const linked = rels.map(r=>{const endpoints=relationEndpoints(r),isFrom=endpoints.fromId===entity.id,otherId=isFrom?endpoints.toId:endpoints.fromId;return {other:byId(state.entities,otherId),role:isFrom?(r.role||'Relacionado'):(r.inverseRole||`Relacionado · ${r.role||'vínculo'}`),id:r.id};}).filter(r=>r.other);
     const noms = state.nominations.filter(n => (n.personId===entity.id || n.workId===entity.id) && (!award || n.awardId===award.id));
     const awardNames = [...new Set(state.entityAwards.filter(l=>l.entityId===entity.id).map(l=>byId(state.awards,l.awardId)?.name).filter(Boolean))];
     const image = entity.image ? `<div class="entity-profile-image">${imageTag(entity.image,entity.name,'◇')}</div>` : `<div class="entity-profile-image">${entity.kind==='person'?'♙':'▧'}</div>`;
     const metadata = entity.metadata && Object.keys(entity.metadata).length ? `<div class="profile-section"><h3>Metadados</h3><pre style="white-space:pre-wrap;color:var(--muted);font-size:9px;line-height:1.6;margin:0">${esc(JSON.stringify(entity.metadata,null,2))}</pre></div>` : '';
-    const relationMarkup = `<div class="profile-section"><div class="section-head"><h3>${entity.kind==='person'?'Obras vinculadas':'Pessoas relacionadas'}</h3><button class="btn small" data-action="add-relation" data-id="${entity.id}">＋ Vincular</button></div>${linked.length ? linked.map(r=>`<div class="relation-row"><span><b>${esc(r.other.name)}</b> <small>· ${esc(r.role||'Relacionado')}</small></span><div><button class="tiny-action" title="Editar vínculo" data-action="edit-relation" data-id="${r.id}" data-parent-id="${entity.id}">✎</button><button class="tiny-action" title="Remover vínculo" data-action="delete-relation" data-id="${r.id}" data-parent-id="${entity.id}">×</button></div></div>`).join('') : `<div class="category-empty">Nenhum vínculo cadastrado.</div>`}</div>`;
-    const nominationMarkup = `<div class="profile-section"><h3>Histórico de indicações e vitórias</h3>${noms.length ? noms.map(n=>{const ce=byId(state.categoryEditions,n.categoryEditionId);const cat=ce?byId(state.categories,ce.categoryId):null;const a=byId(state.awards,n.awardId);return `<div class="relation-row"><span><b>${esc(cat?.name||'Categoria')}</b><small> · ${esc(a?.name||'Premiação')} · ${esc(editionLabel(n.editionId))}</small></span><span style="color:${n.winner?'var(--accent)':'var(--muted)'}">${n.winner?'♛ Venceu':'Indicado'}</span></div>`;}).join('') : `<div class="category-empty">Ainda não há indicações registradas.</div>`}</div>`;
-    showModal({ title:entity.name, eyebrow:entity.kind==='person'?'PERFIL · PESSOA':'PERFIL · OBRA', wide:true, noSubmit:true, body:`<div class="entity-profile-head">${image}<div><h2>${esc(entity.name)}</h2><p class="lead" style="font-size:10px;margin-top:5px">${esc(getEntitySubtitle(entity))}</p><div class="pill-row" style="margin-top:9px"><span class="pill accent">${entity.kind==='person'?'PESSOA':'OBRA'}</span>${awardNames.map(a=>`<span class="pill">${esc(a)}</span>`).join('')}</div></div></div><p class="lead" style="font-size:10px">${esc(entity.description||'Sem descrição cadastrada.')}</p><div class="inline-controls" style="margin-top:14px"><button class="btn small" data-action="edit-entity" data-id="${entity.id}">Editar cadastro</button><button class="btn small danger" data-action="delete-entity" data-id="${entity.id}">Excluir registro</button>${award?`<button class="btn small" data-action="unlink-entity" data-id="${entity.id}">Desvincular da premiação</button>`:''}</div>${relationMarkup}${nominationMarkup}${metadata}` });
+    const relationMarkup = `<div class="profile-section"><div class="section-head"><h3>Relacionamentos do catálogo</h3><button class="btn small" data-action="add-relation" data-id="${entity.id}">＋ Relacionar</button></div><p class="hint">Conecte pessoas, obras, programas, temporadas, franquias e outras entidades entre si.</p>${linked.length ? linked.map(r=>`<div class="relation-row"><span><b>${esc(r.other.name)}</b> <small>· ${esc(r.role||'Relacionado')}</small></span><div><button class="tiny-action" title="Editar relacionamento" data-action="edit-relation" data-id="${r.id}" data-parent-id="${entity.id}">✎</button><button class="tiny-action" title="Remover relacionamento" data-action="delete-relation" data-id="${r.id}" data-parent-id="${entity.id}">×</button></div></div>`).join('') : `<div class="category-empty">Nenhum relacionamento cadastrado.</div>`}</div>`;
+    const entityAwardIds=new Set([...state.entityAwards.filter(l=>l.entityId===entity.id).map(l=>l.awardId),...state.nominations.filter(n=>n.personId===entity.id||n.workId===entity.id).map(n=>n.awardId),...state.entityEligibility.filter(r=>r.entityId===entity.id).map(r=>r.awardId)]);
+    const awardsForEligibility=award ? [award] : state.awards.filter(a=>entityAwardIds.has(a.id));
+    const eligibilityMarkup=`<div class="profile-section"><div class="section-head"><h3>Elegibilidade por premiação</h3><button class="btn small" data-action="manage-eligibility" data-id="${entity.id}">＋ Configurar</button></div>${awardsForEligibility.length?awardsForEligibility.map(a=>{const rule=entityEligibilityRule(entity.id,a.id);return `<div class="relation-row"><span><b>${esc(a.name)}</b><small>${esc(eligibilityRuleLabel(rule,a.id))}</small></span><button class="tiny-action" title="Configurar elegibilidade" data-action="manage-eligibility" data-id="${entity.id}" data-award-id="${a.id}">✎</button></div>`;}).join(''):'<div class="category-empty">Nenhuma premiação vinculada ainda. Configure uma regra para uma premiação para começar.</div>'}<div class="hint">Sem uma regra explícita, a entidade fica liberada para todas as edições. As regras são independentes em cada premiação e nunca removem o cadastro do catálogo.</div></div>`;
+    const nominationMarkup = `<div class="profile-section"><h3>Histórico de indicações e vitórias</h3>${noms.length ? noms.map(n=>{const ce=byId(state.categoryEditions,n.categoryEditionId);const cat=ce?byId(state.categories,ce.categoryId):null;const a=byId(state.awards,n.awardId);const conflict=nominationEligibilityConflicts(n);return `<div class="relation-row"><span><b>${esc(cat?.name||'Categoria')}</b><small> · ${esc(a?.name||'Premiação')} · ${esc(editionLabel(n.editionId))}${conflict.length?' · ⚠ Fora da regra atual':''}</small></span><span style="color:${n.winner?'var(--accent)':'var(--muted)'}">${n.winner?'♛ Venceu':'Indicado'}</span></div>`;}).join('') : `<div class="category-empty">Ainda não há indicações registradas.</div>`}</div>`;
+    showModal({ title:entity.name, eyebrow:entity.kind==='person'?'PERFIL · PESSOA':'PERFIL · OBRA', wide:true, noSubmit:true, body:`<div class="entity-profile-head">${image}<div><h2>${esc(entity.name)}</h2><p class="lead" style="font-size:10px;margin-top:5px">${esc(getEntitySubtitle(entity))}</p><div class="pill-row" style="margin-top:9px"><span class="pill accent">${entity.kind==='person'?'PESSOA':'OBRA'}</span>${awardNames.map(a=>`<span class="pill">${esc(a)}</span>`).join('')}</div></div></div><p class="lead" style="font-size:10px">${esc(entity.description||'Sem descrição cadastrada.')}</p><div class="inline-controls" style="margin-top:14px"><button class="btn small" data-action="edit-entity" data-id="${entity.id}">Editar cadastro</button><button class="btn small danger" data-action="delete-entity" data-id="${entity.id}">Excluir registro</button>${award?`<button class="btn small" data-action="unlink-entity" data-id="${entity.id}">Desvincular da premiação</button>`:''}</div>${eligibilityMarkup}${relationMarkup}${nominationMarkup}${metadata}` });
   }
   function openRelationForm(entity, relation = null) {
-    const awardId = route.page==='award' ? currentAward().id : null;
-    const entities = awardId ? awardEntities(awardId) : state.entities;
-    const people = entities.filter(e=>e.kind==='person');
-    const works = entities.filter(e=>e.kind==='work');
-    showModal({ title:relation?'Editar vínculo':'Vincular pessoa e obra', eyebrow:'RELAÇÕES DO CATÁLOGO', form:'relation', submit:relation?'Salvar vínculo':'Criar vínculo', body:`<div class="form-grid"><div class="full"><label class="field-label">Pessoa *</label><select class="select" name="personId" required>${people.map(p=>`<option value="${p.id}" ${(relation?.personId || (entity.kind==='person'?entity.id:''))===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div><div class="full"><label class="field-label">Obra / produção *</label><select class="select" name="workId" required>${works.map(w=>`<option value="${w.id}" ${(relation?.workId || (entity.kind==='work'?entity.id:''))===w.id?'selected':''}>${esc(w.name)}</option>`).join('')}</select></div><div class="full"><label class="field-label">Papel / relação</label><input class="field" name="role" value="${esc(relation?.role || (entity.kind==='person'?'Artista principal':'Elenco'))}" placeholder="Ex.: Elenco, direção, artista principal"></div></div>` });
+    const entities = sorted(state.entities).filter(e=>e.id!==entity.id);
+    const endpoints=relation?relationEndpoints(relation):{fromId:entity.id,toId:''};
+    const isCurrentFrom=endpoints.fromId===entity.id;
+    const relatedId=relation?(isCurrentFrom?endpoints.toId:endpoints.fromId):'';
+    const direction=relation?(isCurrentFrom?'current-to-related':'related-to-current'):'current-to-related';
+    const currentRole=relation?(isCurrentFrom?(relation.role||'Relacionado'):(relation.inverseRole||'Relacionado')):'Relacionado';
+    const otherRole=relation?(isCurrentFrom?(relation.inverseRole||'Relacionado'):(relation.role||'Relacionado')):'Relacionado';
+    showModal({title:relation?'Editar relacionamento':'Relacionar entidades',eyebrow:'GRAFO DO CATÁLOGO',form:'relation',submit:relation?'Salvar relacionamento':'Criar relacionamento',wide:true,body:`<div class="form-grid"><div class="full"><div class="eligibility-card"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))} · Registro de referência</small></div></div><div class="full"><label class="field-label">Relacionar com *</label><select class="select" name="relatedEntityId" required>${entities.map(e=>`<option value="${e.id}" ${e.id===relatedId?'selected':''}>${esc(e.name)} · ${esc(getEntitySubtitle(e))}</option>`).join('')}</select></div><div class="full"><label class="field-label">Direção do relacionamento</label><select class="select" name="direction"><option value="current-to-related" ${direction==='current-to-related'?'selected':''}>Este registro → relacionado</option><option value="related-to-current" ${direction==='related-to-current'?'selected':''}>Relacionado → este registro</option></select><div class="hint">Exemplo: em um perfil de programa, escolha “Este registro → relacionado” para adicionar suas temporadas.</div></div><div><label class="field-label">Relação vista neste perfil</label><input class="field" name="role" required maxlength="80" value="${esc(currentRole)}" placeholder="Ex.: Temporada, Criado por, Integrante de"></div><div><label class="field-label">Relação inversa no outro perfil</label><input class="field" name="inverseRole" maxlength="80" value="${esc(otherRole)}" placeholder="Ex.: Parte de, Pertence à série"></div></div><p class="hint">Os relacionamentos são livres e direcionais. Você pode conectar Pessoa ↔ Obra, Obra ↔ Obra ou qualquer combinação, sem alterar o tipo de elegibilidade.</p>`});
     $('#dialogForm').dataset.id=relation?.id||'';
     $('#dialogForm').dataset.parentId=entity.id;
   }
@@ -1475,6 +1615,33 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
         if (categoryEdition(category.id, edition.id)) throw new Error('Esta categoria já está vinculada à edição.');
         state.categoryEditions.push({ id:uid('categoryEdition'), categoryId:category.id, editionId:edition.id, groupId:value('groupId')||null, order:Math.max(0,Number(value('order'))||0), displayName:category.name, active:true, minNominees:0, maxNominees:0, maxWinners:1, allowTies:false, eligibility:'' });
         await saveState(); closeModal(); render(); toast('Categoria vinculada à edição.');
+      } else if (formType === 'category-link-batch') {
+        const rows=$$('.bulk-category-link-row',form);
+        const prepared=rows.map(row=>({
+          categoryId:row.querySelector('[name="linkCategoryId"]')?.value||'',
+          editionId:row.querySelector('[name="linkEditionId"]')?.value||'',
+          groupId:row.querySelector('[name="linkGroupId"]')?.value||null
+        })).filter(row=>row.categoryId||row.editionId);
+        if(!prepared.length) throw new Error('Adicione pelo menos um vínculo ao lote.');
+        const seen=new Set();
+        let created=0, skipped=0;
+        for(const row of prepared){
+          const category=byId(state.categories,row.categoryId);
+          const edition=byId(state.editions,row.editionId);
+          if(!category||category.awardId!==currentAward().id) throw new Error('Uma das categorias selecionadas não pertence a esta premiação.');
+          if(!edition||edition.awardId!==currentAward().id) throw new Error(`A edição selecionada para “${category.name}” não pertence a esta premiação.`);
+          if(row.groupId&&byId(state.groups,row.groupId)?.awardId!==currentAward().id) throw new Error(`O grupo selecionado para “${category.name}” não pertence a esta premiação.`);
+          const key=`${row.categoryId}::${row.editionId}`;
+          if(seen.has(key)||categoryEdition(row.categoryId,row.editionId)){skipped++;continue;}
+          seen.add(key);
+          const order=state.categoryEditions.filter(ce=>ce.editionId===row.editionId&&(ce.groupId||null)===(row.groupId||null)).length;
+          state.categoryEditions.push({id:uid('categoryEdition'),categoryId:category.id,editionId:edition.id,groupId:row.groupId,order,displayName:category.name,active:true,minNominees:0,maxNominees:0,maxWinners:1,allowTies:false,eligibility:''});
+          created++;
+        }
+        if(!created&&skipped) { closeModal(); toast(`Nenhum vínculo novo: ${skipped} já existia ou estava repetido.`); return; }
+        if(!created) throw new Error('Nenhum vínculo válido foi informado.');
+        await saveState(); closeModal(); render();
+        toast(`${created} ${created===1?'categoria vinculada':'categorias vinculadas'}${skipped?` · ${skipped} já existente(s) ignorada(s)`:''}.`);
       } else if (formType === 'category-batch') {
         const rows = $$('.bulk-cat-row', form);
         const prepared = rows.map((row,index)=>({
@@ -1517,13 +1684,40 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
         let metadata = {};
         if (value('metadata')) { try { metadata = JSON.parse(value('metadata')); if (!metadata || Array.isArray(metadata) || typeof metadata !== 'object') throw new Error(); } catch { throw new Error('Os metadados precisam ser um objeto JSON válido.'); } }
         const record = editingId ? byId(state.entities, editingId) : { id:uid('entity'), order:state.entities.length, createdAt:Date.now() };
-        if (editingId && record.kind !== (value('kind')==='work'?'work':'person') && (state.nominations.some(n=>n.personId===record.id||n.workId===record.id) || state.entityRelations.some(r=>r.personId===record.id||r.workId===record.id))) throw new Error('O tipo de entidade não pode ser alterado enquanto houver indicações ou vínculos. Crie um novo registro para o outro tipo.');
+        if (editingId && record.kind !== (value('kind')==='work'?'work':'person') && (state.nominations.some(n=>n.personId===record.id||n.workId===record.id) || state.entityRelations.some(r=>{const endpoints=relationEndpoints(r);return endpoints.fromId===record.id||endpoints.toId===record.id;}))) throw new Error('O tipo de entidade não pode ser alterado enquanto houver indicações ou vínculos. Crie um novo registro para o outro tipo.');
         Object.assign(record, { kind:value('kind')==='work'?'work':'person', subtype:value('subtype') || (value('kind')==='work'?'Obra':'Pessoa'), name:value('name'), subtitle:value('subtitle'), description:value('description'), metadata, image:pendingImage });
         if (!editingId) state.entities.push(record);
         const awardId = form.dataset.awardId;
         if (awardId && check('linkAward') && !state.entityAwards.some(l=>l.awardId===awardId&&l.entityId===record.id)) state.entityAwards.push({ id:uid('entityAward'), awardId, entityId:record.id });
         await saveState(); closeModal(); render(); toast(editingId?'Cadastro atualizado.':'Registro adicionado ao catálogo.');
         if (!editingId && returnNominationCategoryId) { const ce = byId(state.categoryEditions, returnNominationCategoryId); returnNominationCategoryId = null; if (ce) openNominationForm(ce, null, record.id); }
+      } else if (formType === 'eligibility') {
+        const entityId=form.dataset.entityId;
+        const entity=byId(state.entities,entityId);
+        const awardId=value('awardId');
+        const award=byId(state.awards,awardId);
+        const mode=value('mode')||'unrestricted';
+        if(!entity||!award)throw new Error('Entidade ou premiação não encontrada.');
+        let editionIds=[];
+        if(mode==='single'){
+          const editionId=value('singleEditionId');
+          const edition=byId(state.editions,editionId);
+          if(!edition||edition.awardId!==awardId)throw new Error('Escolha uma edição válida desta premiação.');
+          editionIds=[editionId];
+        }else if(mode==='custom'){
+          editionIds=data.getAll('eligibleEditionIds').map(String);
+          if(!editionIds.length)throw new Error('Marque pelo menos uma edição permitida.');
+          if(editionIds.some(id=>byId(state.editions,id)?.awardId!==awardId))throw new Error('Todas as edições selecionadas precisam pertencer à premiação escolhida.');
+        }else if(!['unrestricted','recurring'].includes(mode))throw new Error('Modalidade de elegibilidade inválida.');
+        const proposedRule={entityId,awardId,mode,editionIds};
+        const existingNominations=state.nominations.filter(n=>n.awardId===awardId&&(n.personId===entityId||n.workId===entityId));
+        const historicalConflicts=existingNominations.filter(n=>!entityAllowedByEligibility(entityId,awardId,n.editionId,proposedRule));
+        if(historicalConflicts.length&&!confirm(`Esta regra deixará ${historicalConflicts.length} indicação(ões) já registrada(s) fora da elegibilidade atual. Elas serão preservadas integralmente no histórico, mas aparecerão sinalizadas no perfil. Deseja continuar?`))return;
+        const record=entityEligibilityRule(entityId,awardId);
+        if(record)Object.assign(record,proposedRule,{updatedAt:Date.now()});
+        else state.entityEligibility.push({id:uid('eligibility'),...proposedRule,updatedAt:Date.now()});
+        if(!state.entityAwards.some(l=>l.awardId===awardId&&l.entityId===entityId))state.entityAwards.push({id:uid('entityAward'),awardId,entityId});
+        await saveState();closeModal();render();openEntityProfile(entity);toast('Regra de elegibilidade salva para esta premiação.');
       } else if (formType === 'nomination') {
         const personId = value('personId') || null, workId = value('workId') || null;
         if (!personId && !workId) throw new Error('Selecione uma pessoa, uma obra ou ambas.');
@@ -1531,10 +1725,15 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
         if (workId && byId(state.entities,workId)?.kind!=='work') throw new Error('A entidade selecionada não é uma obra.');
         const ce = byId(state.categoryEditions, form.dataset.categoryEditionId);
         if (!ce) throw new Error('A categoria desta edição não foi encontrada.');
+        const eligibilityConflicts=[personId,workId].filter(Boolean).filter(entityId=>!entityAllowedByEligibility(entityId,currentAward().id,ce.editionId));
+        if(eligibilityConflicts.length){
+          const names=eligibilityConflicts.map(id=>getEntityName(id)).join(', ');
+          if(!confirm(`${names} está fora da regra de elegibilidade configurada para ${editionLabel(ce.editionId)}. Deseja registrar mesmo assim como exceção?`))return;
+        }
         const currentNomCount = state.nominations.filter(n=>n.categoryEditionId===ce.id && n.id!==editingId).length;
         if (!editingId && ce.maxNominees && currentNomCount >= ce.maxNominees) throw new Error(`Esta categoria permite no máximo ${ce.maxNominees} indicado(s) nesta edição.`);
         const record = editingId ? byId(state.nominations, editingId) : { id:uid('nomination'), awardId:currentAward().id, editionId:ce.editionId, categoryEditionId:ce.id, order:state.nominations.filter(n=>n.categoryEditionId===ce.id).length };
-        Object.assign(record, { personId, workId, winner:check('winner') });
+        Object.assign(record, { personId, workId, winner:check('winner'), eligibilityOverrideEntityIds:eligibilityConflicts });
         if (!editingId) state.nominations.push(record);
         [personId,workId].filter(Boolean).forEach(entityId=>{ if(!state.entityAwards.some(l=>l.awardId===currentAward().id&&l.entityId===entityId)) state.entityAwards.push({id:uid('entityAward'),awardId:currentAward().id,entityId}); });
         await saveState(); closeModal(); render(); toast(editingId?'Indicação atualizada.':'Indicado adicionado.');
@@ -1575,12 +1774,23 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       } else if (formType === 'csv-import') {
         await processCSVImport(form); return;
       } else if (formType === 'relation') {
-        const personId=value('personId'), workId=value('workId');
-        if (!personId||!workId) throw new Error('Selecione uma pessoa e uma obra.');
-        if (state.entityRelations.some(r=>r.id!==editingId&&r.personId===personId&&r.workId===workId&&r.role===value('role'))) throw new Error('Este vínculo já existe.');
-        if(editingId){const existing=byId(state.entityRelations,editingId);if(!existing)throw new Error('Vínculo não encontrado.');Object.assign(existing,{personId,workId,role:value('role')||'Relacionado'});}
-        else state.entityRelations.push({ id:uid('relation'), personId, workId, role:value('role')||'Relacionado' });
-        await saveState(); closeModal(); const entity=byId(state.entities,form.dataset.parentId)||byId(state.entities,personId); toast(editingId?'Vínculo atualizado.':'Vínculo criado.'); if(entity) openEntityProfile(entity);
+        const parentId=form.dataset.parentId,relatedId=value('relatedEntityId');
+        const parent=byId(state.entities,parentId),related=byId(state.entities,relatedId);
+        if(!parent||!related||parent.id===related.id)throw new Error('Selecione outra entidade válida para relacionar.');
+        const currentToRelated=value('direction')!=='related-to-current';
+        const fromEntityId=currentToRelated?parent.id:related.id;
+        const toEntityId=currentToRelated?related.id:parent.id;
+        const currentRole=value('role')||'Relacionado',otherRole=value('inverseRole')||'Relacionado';
+        const storedRole=currentToRelated?currentRole:otherRole;
+        const storedInverseRole=currentToRelated?otherRole:currentRole;
+        if(state.entityRelations.some(r=>{if(r.id===editingId)return false;const endpoints=relationEndpoints(r);return endpoints.fromId===fromEntityId&&endpoints.toId===toEntityId&&normalizedName(r.role)===normalizedName(storedRole)&&normalizedName(r.inverseRole)===normalizedName(storedInverseRole);}))throw new Error('Este relacionamento já existe.');
+        const record=editingId?byId(state.entityRelations,editingId):{id:uid('relation')};
+        if(!record)throw new Error('Relacionamento não encontrado.');
+        Object.assign(record,{fromEntityId,toEntityId,role:storedRole,inverseRole:storedInverseRole});
+        if(!editingId)state.entityRelations.push(record);
+        const awardId=route.page==='award'?currentAward()?.id:null;
+        if(awardId)[parent,related].forEach(e=>{if(!state.entityAwards.some(l=>l.awardId===awardId&&l.entityId===e.id))state.entityAwards.push({id:uid('entityAward'),awardId,entityId:e.id});});
+        await saveState();closeModal();const entity=byId(state.entities,parentId);toast(editingId?'Relacionamento atualizado.':'Relacionamento criado.');if(entity)openEntityProfile(entity);
       }
     } catch (error) { toast(error.message || 'Não foi possível concluir a operação.', 'error'); }
   }
@@ -1595,10 +1805,10 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const editionIds=new Set(state.editions.filter(e=>e.awardId===id).map(e=>e.id));
     const categoryIds=new Set(state.categories.filter(c=>c.awardId===id).map(c=>c.id));
     const ceIds=new Set(state.categoryEditions.filter(ce=>categoryIds.has(ce.categoryId)).map(ce=>ce.id));
-    const payload={awards:state.awards.filter(a=>a.id===id),editions:state.editions.filter(e=>e.awardId===id),groups:state.groups.filter(g=>g.awardId===id),categories:state.categories.filter(c=>c.awardId===id),categoryEditions:state.categoryEditions.filter(ce=>ceIds.has(ce.id)),categoryLineage:state.categoryLineage.filter(l=>categoryIds.has(l.fromCategoryId)||categoryIds.has(l.toCategoryId)),nominations:state.nominations.filter(n=>n.awardId===id||editionIds.has(n.editionId)),entityAwards:state.entityAwards.filter(l=>l.awardId===id)};
+    const payload={awards:state.awards.filter(a=>a.id===id),editions:state.editions.filter(e=>e.awardId===id),groups:state.groups.filter(g=>g.awardId===id),categories:state.categories.filter(c=>c.awardId===id),categoryEditions:state.categoryEditions.filter(ce=>ceIds.has(ce.id)),categoryLineage:state.categoryLineage.filter(l=>categoryIds.has(l.fromCategoryId)||categoryIds.has(l.toCategoryId)),nominations:state.nominations.filter(n=>n.awardId===id||editionIds.has(n.editionId)),entityAwards:state.entityAwards.filter(l=>l.awardId===id),entityEligibility:state.entityEligibility.filter(r=>r.awardId===id)};
     addToTrash('award',award.name,payload);
     state.awards=state.awards.filter(a=>a.id!==id); state.editions=state.editions.filter(e=>e.awardId!==id); state.groups=state.groups.filter(g=>g.awardId!==id); state.categories=state.categories.filter(c=>c.awardId!==id);
-    state.categoryEditions=state.categoryEditions.filter(ce=>!ceIds.has(ce.id)); state.categoryLineage=state.categoryLineage.filter(l=>!categoryIds.has(l.fromCategoryId)&&!categoryIds.has(l.toCategoryId)); state.nominations=state.nominations.filter(n=>n.awardId!==id&&!editionIds.has(n.editionId)); state.entityAwards=state.entityAwards.filter(l=>l.awardId!==id);
+    state.categoryEditions=state.categoryEditions.filter(ce=>!ceIds.has(ce.id)); state.categoryLineage=state.categoryLineage.filter(l=>!categoryIds.has(l.fromCategoryId)&&!categoryIds.has(l.toCategoryId)); state.nominations=state.nominations.filter(n=>n.awardId!==id&&!editionIds.has(n.editionId)); state.entityAwards=state.entityAwards.filter(l=>l.awardId!==id); state.entityEligibility=state.entityEligibility.filter(r=>r.awardId!==id);
     await saveState(); closeModal(); route={page:'home',awardId:null}; render(); toast('Premiação movida para a lixeira.');
   }
   async function deleteEdition(id) {
@@ -1628,9 +1838,9 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   async function deleteEntity(id) {
     const entity=byId(state.entities,id); if(!entity) return;
     if(!confirm(`Mover “${entity.name}” e suas referências para a lixeira?`)) return;
-    const payload={entities:[entity],entityAwards:state.entityAwards.filter(l=>l.entityId===id),entityRelations:state.entityRelations.filter(r=>r.personId===id||r.workId===id),nominations:state.nominations.filter(n=>n.personId===id||n.workId===id)};
+    const payload={entities:[entity],entityAwards:state.entityAwards.filter(l=>l.entityId===id),entityRelations:state.entityRelations.filter(r=>{const endpoints=relationEndpoints(r);return endpoints.fromId===id||endpoints.toId===id;}),entityEligibility:state.entityEligibility.filter(r=>r.entityId===id),nominations:state.nominations.filter(n=>n.personId===id||n.workId===id)};
     addToTrash('entity',entity.name,payload);
-    state.entities=state.entities.filter(e=>e.id!==id); state.entityAwards=state.entityAwards.filter(l=>l.entityId!==id); state.entityRelations=state.entityRelations.filter(r=>r.personId!==id&&r.workId!==id); state.nominations=state.nominations.filter(n=>n.personId!==id&&n.workId!==id);
+    state.entities=state.entities.filter(e=>e.id!==id); state.entityAwards=state.entityAwards.filter(l=>l.entityId!==id); state.entityRelations=state.entityRelations.filter(r=>{const endpoints=relationEndpoints(r);return endpoints.fromId!==id&&endpoints.toId!==id;}); state.entityEligibility=state.entityEligibility.filter(r=>r.entityId!==id); state.nominations=state.nominations.filter(n=>n.personId!==id&&n.workId!==id);
     await saveState(); closeModal(); render(); toast('Registro movido para a lixeira.');
   }
   async function restoreTrashItem(id) {
@@ -1653,6 +1863,14 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   async function permanentlyDeleteTrashItem(id) {
     const item=byId(state.trash,id); if(!item)return;
     if(!confirm(`Excluir definitivamente “${item.label}” da lixeira? Esta ação não pode ser desfeita.`))return;
+    if(item.kind==='edition'){
+      const deletedEditionIds=new Set((item.payload?.editions||[]).map(e=>e.id));
+      state.entityEligibility.forEach(rule=>{
+        const ids=Array.isArray(rule.editionIds)?rule.editionIds:(rule.editionId?[rule.editionId]:[]);
+        if(rule.mode==='single'&&ids.some(editionId=>deletedEditionIds.has(editionId))){rule.mode='custom';rule.editionIds=[];delete rule.editionId;rule.updatedAt=Date.now();}
+        else if(rule.mode==='custom'&&ids.some(editionId=>deletedEditionIds.has(editionId))){rule.editionIds=ids.filter(editionId=>!deletedEditionIds.has(editionId));rule.updatedAt=Date.now();}
+      });
+    }
     state.trash=state.trash.filter(x=>x.id!==id);logIrreversibleAudit(`Exclusão definitiva da lixeira · ${item.label}`);await saveState();render();toast('Registro excluído definitivamente.');
   }
   function auditCreateDependents(change) {
@@ -1662,6 +1880,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       ...state.groups.filter(x=>x.awardId===id).map(record=>({table:'groups',record})),
       ...state.categories.filter(x=>x.awardId===id).map(record=>({table:'categories',record})),
       ...state.entityAwards.filter(x=>x.awardId===id).map(record=>({table:'entityAwards',record})),
+      ...state.entityEligibility.filter(x=>x.awardId===id).map(record=>({table:'entityEligibility',record})),
       ...state.nominations.filter(x=>x.awardId===id).map(record=>({table:'nominations',record}))
     ];
     if(change.table==='editions') return [
@@ -1677,7 +1896,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     if(change.table==='categoryEditions') return state.nominations.filter(x=>x.categoryEditionId===id).map(record=>({table:'nominations',record}));
     if(change.table==='entities') return [
       ...state.entityAwards.filter(x=>x.entityId===id).map(record=>({table:'entityAwards',record})),
-      ...state.entityRelations.filter(x=>x.personId===id||x.workId===id).map(record=>({table:'entityRelations',record})),
+      ...state.entityRelations.filter(x=>{const endpoints=relationEndpoints(x);return endpoints.fromId===id||endpoints.toId===id;}).map(record=>({table:'entityRelations',record})),
+      ...state.entityEligibility.filter(x=>x.entityId===id).map(record=>({table:'entityEligibility',record})),
       ...state.nominations.filter(x=>x.personId===id||x.workId===id).map(record=>({table:'nominations',record}))
     ];
     return [];
@@ -1761,7 +1981,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       for(const record of [...(revived.awards||[]),...(revived.entities||[])]) if(record.image?.type==='data') record.image={type:'blob',blob:dataUrlToBlob(record.image.value)};
       revived.preferences=revived.preferences||{theme:'dark'};
       revived.auditLog=Array.isArray(revived.auditLog)?revived.auditLog:[];revived.trash=Array.isArray(revived.trash)?revived.trash:[];
-      revived.version=3;
+      revived.entityEligibility=Array.isArray(revived.entityEligibility)?revived.entityEligibility:[];
+      revived.version=4;
       state=revived;
       await saveState();route={page:'home',awardId:null};selectedEditionId=null;selectedCategoryId=null;entityFilter='all';globalQuery='';$('#globalSearch').value='';
       render();toast('Backup importado com sucesso.');
@@ -1791,6 +2012,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       case 'create-category': openCategoryForm(null,null,target.dataset.groupId||null); break;
       case 'bulk-categories': openCategoryBatchForm(); break;
       case 'link-category': openCategoryLinkForm(); break;
+      case 'bulk-link-categories': openCategoryLinkBatchForm(); break;
       case 'edit-category': {const ce=byId(state.categoryEditions,id); openCategoryForm(ce,byId(state.categories,ce.categoryId)); break;}
       case 'edit-category-master': openCategoryMasterForm(byId(state.categories,id)); break;
       case 'remove-category-edition': {const ce=byId(state.categoryEditions,id); if(!ce)return; const category=byId(state.categories,ce.categoryId); if(!confirm(`Mover “${ce.displayName||category?.name}” e as indicações desta edição para a lixeira?`))return; addToTrash('categoryEdition',ce.displayName||category?.name||'Categoria nesta edição',{categoryEditions:[ce],nominations:state.nominations.filter(n=>n.categoryEditionId===id)}); state.categoryEditions=state.categoryEditions.filter(x=>x.id!==id); state.nominations=state.nominations.filter(n=>n.categoryEditionId!==id); await saveState(); render(); toast('Categoria desta edição movida para a lixeira.'); break;}
@@ -1882,6 +2104,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     }
     if(target.dataset.action==='create-entity-from-nomination'){const ceId=$('#dialogForm').dataset.categoryEditionId;returnNominationCategoryId=ceId;openEntityForm(null,currentAward().id,target.dataset.kind==='work'?'work':'person');}
     if(target.dataset.action==='edit-entity'){const entity=byId(state.entities,target.dataset.id);closeModal();openEntityForm(entity,null);}
+    if(target.dataset.action==='manage-eligibility'){const entity=byId(state.entities,target.dataset.id);if(entity)openEntityEligibilityForm(entity,target.dataset.awardId||null);}
     if(target.dataset.action==='delete-entity'){await deleteEntity(target.dataset.id);}
     if(target.dataset.action==='add-relation'){const entity=byId(state.entities,target.dataset.id);if(entity)openRelationForm(entity);}
     if(target.dataset.action==='edit-relation'){const relation=byId(state.entityRelations,target.dataset.id);const parent=byId(state.entities,target.dataset.parentId);if(relation&&parent)openRelationForm(parent,relation);}
@@ -1892,6 +2115,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     }
   });
   $('#modalBody').addEventListener('change', event => {
+    if(event.target.id==='eligibilityMode') syncEligibilityModePanels();
+    if(event.target.id==='eligibilityAwardSelect') refreshEligibilityEditionControls(event.target.value);
     if(event.target.matches('.image-file')) {
       const file=event.target.files?.[0]; if(!file)return;
       if(!file.type.startsWith('image/')){toast('Selecione um arquivo de imagem.','error');return;}
@@ -1918,6 +2143,15 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const add = event.target.closest('[data-bulk-add-row]');
     const remove = event.target.closest('[data-bulk-remove-row]');
     const fill = event.target.closest('[data-bulk-fill-lines]');
+    const addLink = event.target.closest('[data-bulk-link-add-row]');
+    const removeLink = event.target.closest('[data-bulk-link-remove-row]');
+    const linkRows = $('#bulkCategoryLinkRows');
+    if (addLink && linkRows) { linkRows.insertAdjacentHTML('beforeend', categoryLinkBatchRowMarkup()); return; }
+    if (removeLink && linkRows) {
+      if (linkRows.querySelectorAll('.bulk-category-link-row').length > 1) removeLink.closest('.bulk-category-link-row').remove();
+      else { const row=removeLink.closest('.bulk-category-link-row'); const select=row?.querySelector('[name="linkCategoryId"]'); if(select) select.value=''; }
+      return;
+    }
     const rows = $('#bulkCategoryRows');
     if (add && rows) { rows.insertAdjacentHTML('beforeend', categoryBatchRowMarkup()); return; }
     if (remove && rows) {
@@ -1990,6 +2224,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       if(!state)state=seed();
       if(!state.preferences)state.preferences={theme:'dark'};
       for(const key of TABLES) if(!Array.isArray(state[key]))state[key]=[];
+      // Existing catalog records remain unrestricted until the user explicitly configures a policy.
+      state.version=4;
       state.entities.forEach((entity,index)=>{if(typeof entity.order!=='number')entity.order=index;});
       auditBaseline = cloneAuditData(state);
       await saveState(); // also migrates the first prototype's snapshot into normalized object stores
