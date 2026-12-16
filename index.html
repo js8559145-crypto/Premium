@@ -138,7 +138,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 15px; }
 .form-grid .full { grid-column: 1/-1; }
 .award-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 15px; }
-.award-card { min-width: 0; position: relative; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 15px; transition: .2s ease; }
+.award-card { min-width: 0; position: relative; overflow: hidden; background: var(--panel); border: 1px solid var(--line); border-radius: 15px; transition: .2s ease; cursor:pointer; }
+.award-card:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .award-card:hover { border-color: var(--line-strong); transform: translateY(-2px); }
 .award-card-top { min-height: 108px; padding: 18px; display: flex; align-items: flex-start; justify-content: space-between; background: radial-gradient(circle at 90% 5%, color-mix(in srgb, var(--card-accent) 20%, transparent), transparent 55%); }
 .award-logo { width: 44px; height: 44px; display: grid; place-items: center; overflow: hidden; border-radius: 12px; color: var(--card-accent); background: color-mix(in srgb, var(--card-accent) 13%, var(--panel-2)); border: 1px solid color-mix(in srgb, var(--card-accent) 25%, transparent); font-size: 21px; }
@@ -262,7 +263,23 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
 .image-picker-copy b { display: block; font-size: 9px; }
 .image-picker-copy small { display: block; color: var(--muted); font-size: 8px; line-height: 1.5; margin: 5px 0 8px; }
 .image-picker-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
-.image-url-row { display: flex; gap: 6px; margin-top: 9px; }
+.image-picker-buttons .btn { font-size:8px; }
+.image-clipboard-note { display:block;color:var(--subtle);font-size:8px;line-height:1.5;margin-top:7px; }
+.award-quick-actions { display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2); }
+.award-quick-actions strong { font-size:9px;letter-spacing:.08em;color:var(--muted);margin-right:3px; }
+.quick-action-btn { display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;background:var(--panel);color:var(--text);font-size:9px;font-weight:700; }
+.quick-action-btn:hover { border-color:var(--accent);color:var(--accent); }
+.category-add-nomination { border:1px solid var(--line);background:var(--panel-2);color:var(--accent);border-radius:7px;padding:5px 8px;font-size:8px;font-weight:800; }
+.form-advanced { grid-column:1/-1;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);padding:10px 12px; }
+.form-advanced summary { cursor:pointer;color:var(--muted);font-size:9px;font-weight:800;list-style:none; }
+.form-advanced summary::-webkit-details-marker { display:none; }
+.form-advanced summary:after { content:'＋';float:right;color:var(--accent); }
+.form-advanced[open] summary:after { content:'−'; }
+.form-advanced-content { padding-top:13px; }
+.quick-create-row { display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--line);margin-top:10px; }
+.quick-create-row .btn { flex:1;min-width:170px; }
+.image-url-row { display: block; margin-top: 9px; }
+.image-url-row > summary { cursor:pointer;color:var(--muted);font-size:8px;font-weight:700;padding:4px 0; }
 .image-url-row input { flex: 1; min-width: 0; }
 .hint { color: var(--subtle); font-size: 8px; line-height: 1.55; margin-top: 7px; }
 .entity-profile-head { display: flex; gap: 15px; align-items: center; margin-bottom: 17px; }
@@ -344,7 +361,19 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   .print-report h1 { font-size:24pt; }.print-report h2 { break-after:avoid; }.report-table { break-inside:auto; }.report-table tr { break-inside:avoid; }
 }
 
-  </style>
+  
+/* Bulk category entry */
+.bulk-category-intro{margin:0 0 13px;color:var(--muted);font-size:10px;line-height:1.6}
+.bulk-category-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:14px;padding:12px;border:1px solid var(--line);border-radius:11px;background:var(--panel-2)}
+.bulk-category-rows{display:flex;flex-direction:column;gap:9px}
+.bulk-cat-row{display:grid;grid-template-columns:minmax(150px,1.7fr) minmax(120px,1fr) minmax(120px,1fr) minmax(145px,1.2fr) minmax(115px,.9fr) 30px;gap:7px;align-items:end;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.bulk-cat-row .field-label{font-size:8px;margin-bottom:5px}
+.bulk-cat-row .field,.bulk-cat-row .select{min-width:0;padding:8px 9px;font-size:9px}
+.bulk-cat-remove{width:29px;height:32px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--muted);cursor:pointer}
+.bulk-cat-remove:hover{color:var(--danger);border-color:var(--danger)}
+.bulk-cat-row-head{display:none}
+@media(max-width:760px){.bulk-category-tools{grid-template-columns:1fr}.bulk-cat-row{grid-template-columns:1fr 1fr;}.bulk-cat-row .cat-name-field{grid-column:1/-1}.bulk-cat-row .cat-origin-field{grid-column:1/-1}.bulk-cat-row .bulk-cat-remove{grid-column:2;justify-self:end}.bulk-cat-row .cat-origin-type{grid-column:1}.bulk-cat-row .cat-group-field{grid-column:1}.bulk-cat-row .cat-edition-field{grid-column:2}}
+</style>
 </head>
 <body>
   <div class="app-shell">
@@ -676,6 +705,43 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     }
     return '';
   }
+  async function readImageFromClipboard() {
+    if (!navigator.clipboard?.read) throw new Error('Seu navegador não permite leitura de imagens da área de transferência. Use Ctrl+V / Cmd+V com o campo de imagem selecionado.');
+    const items = await navigator.clipboard.read();
+    for (const item of items) {
+      const mime = item.types.find(type => type.startsWith('image/'));
+      if (mime) {
+        const blob = await item.getType(mime);
+        if (!blob.type.startsWith('image/')) continue;
+        if (blob.size > 8*1024*1024) throw new Error('A imagem ultrapassa o limite de 8 MB.');
+        setPendingImage({type:'blob',blob});
+        toast('Imagem copiada da área de transferência adicionada.');
+        return;
+      }
+    }
+    throw new Error('A área de transferência não contém uma imagem. Copie a imagem em si, não o endereço ou link.');
+  }
+  async function copyPendingImageToClipboard() {
+    if (!pendingImage) throw new Error('Nenhuma imagem selecionada para copiar.');
+    if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw new Error('Seu navegador não oferece cópia de imagens. Use um navegador atualizado em HTTPS ou localhost.');
+    let blob;
+    if (pendingImage.type === 'blob' && pendingImage.blob instanceof Blob) blob = pendingImage.blob;
+    else if (pendingImage.type === 'url') {
+      const response = await fetch(pendingImage.value, {mode:'cors'});
+      if (!response.ok) throw new Error('Não foi possível acessar a imagem para copiá-la.');
+      blob = await response.blob();
+    }
+    if (!blob || !blob.type.startsWith('image/')) throw new Error('A imagem atual não está disponível como arquivo.');
+    let png = blob;
+    if (blob.type !== 'image/png') {
+      const bitmap = await createImageBitmap(blob);
+      const canvas = document.createElement('canvas'); canvas.width=bitmap.width; canvas.height=bitmap.height;
+      canvas.getContext('2d').drawImage(bitmap,0,0); bitmap.close?.();
+      png = await new Promise((resolve,reject)=>canvas.toBlob(result=>result?resolve(result):reject(new Error('Falha ao preparar a imagem para cópia.')),'image/png'));
+    }
+    await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);
+    toast('Imagem copiada. Agora você pode colá-la em outro campo ou aplicativo.');
+  }
   function imageTag(image, alt = '', fallback = '◇') {
     const src = imageSrc(image);
     return src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" onerror="this.remove();this.parentElement.textContent='${esc(fallback)}'">` : esc(fallback);
@@ -716,7 +782,9 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const preview = $('#imagePreview');
     if (!preview) return;
     const resizeButton = $('[data-action="resize-128"]');
+    const copyButton = $('[data-action="copy-image-clipboard"]');
     if (resizeButton) resizeButton.disabled = !pendingImage;
+    if (copyButton) copyButton.disabled = !pendingImage;
     if (pendingImage) {
       const src = imageSrc(pendingImage);
       preview.innerHTML = src ? `<img src="${esc(src)}" alt="Prévia da imagem">` : '◇';
@@ -727,11 +795,11 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     return `<div class="image-picker" id="imagePicker" tabindex="0" aria-label="Campo de imagem. Cole uma imagem com Ctrl+V ou Cmd+V, arraste um arquivo ou escolha uma imagem.">
       <div class="image-preview" id="imagePreview">＋</div>
       <div class="image-picker-copy"><b>Imagem de capa / identidade</b><small>Cole com Ctrl+V ou Cmd+V, arraste uma imagem ou selecione um arquivo. PNG, JPG ou WEBP · até 8 MB.</small>
-        <div class="image-picker-buttons"><button type="button" class="btn small" data-action="pick-image">Escolher arquivo</button><button type="button" class="btn small ghost" data-action="clear-image">Remover imagem</button><button type="button" class="btn small ghost" data-action="resize-128" disabled>Redimensionar 128×128</button><input type="file" accept="image/*" class="image-file" hidden></div>
+        <div class="image-picker-buttons"><button type="button" class="btn small primary" data-action="paste-image-clipboard">Colar imagem</button><button type="button" class="btn small" data-action="pick-image">Escolher arquivo</button><button type="button" class="btn small ghost" data-action="copy-image-clipboard" ${pendingImage?'':'disabled'}>Copiar imagem</button><button type="button" class="btn small ghost" data-action="clear-image">Remover</button><button type="button" class="btn small ghost" data-action="resize-128" ${pendingImage?'':'disabled'}>128×128</button><input type="file" accept="image/*" class="image-file" hidden></div>
+        <small class="image-clipboard-note">Na página de origem, use <b>Copiar imagem</b> (não “Copiar endereço da imagem”) e depois cole aqui. Também é possível usar Ctrl+V / Cmd+V.</small>
       </div>
     </div>
-    <div class="image-url-row"><input class="field" id="imageUrlInput" type="url" placeholder="Ou cole a URL direta da imagem..." /><button type="button" class="btn small" data-action="load-image-url">Usar URL</button></div>
-    <div class="hint">O campo precisa estar selecionado para receber a imagem colada. URLs externas dependem de o servidor permitir acesso público.</div>`;
+    <details class="image-url-row"><summary>Usar endereço (URL) da imagem</summary><div style="display:flex;gap:6px;margin-top:8px"><input class="field" id="imageUrlInput" type="url" placeholder="URL direta da imagem..." /><button type="button" class="btn small" data-action="load-image-url">Usar URL</button></div></details>`;
   }
 
   function render() {
@@ -794,14 +862,14 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
         <div class="stat-box"><small>INDICAÇÕES</small><strong>${allNominations.toString().padStart(2,'0')}</strong><em>Em todas as edições</em></div>
         <div class="stat-box"><small>CATÁLOGO</small><strong>${totalEntities.toString().padStart(2,'0')}</strong><em>Pessoas e obras cadastradas</em></div>
       </div>
-      <div class="section-head"><div><h2>Suas premiações</h2><p>Abra um arquivo para acompanhar edições, categorias e recordes.</p></div><div class="inline-controls"><select class="select" style="width:auto;min-width:135px" id="dashboardFilter"><option value="all">Todos os nichos</option>${niches.map(n => `<option value="${esc(n)}" ${dashboardFilter===n?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="btn small" data-action="create-award">＋ Nova</button></div></div>
+      <div class="section-head"><div><h2>Suas premiações</h2><p>Clique em qualquer premiação para abri-la imediatamente e gerenciar edições, categorias e indicados.</p></div><div class="inline-controls"><select class="select" style="width:auto;min-width:135px" id="dashboardFilter"><option value="all">Todos os nichos</option>${niches.map(n => `<option value="${esc(n)}" ${dashboardFilter===n?'selected':''}>${esc(n)}</option>`).join('')}</select><button class="btn small" data-action="create-award">＋ Nova</button></div></div>
       ${awards.length ? `<div class="award-grid">${awards.map(award => renderAwardCard(award)).join('')}</div>` : `<div class="empty-state"><div class="empty-symbol">✦</div><h3>${state.awards.length ? 'Nenhum resultado encontrado' : 'Seu arquivo começa aqui'}</h3><p>${state.awards.length ? 'Tente outro termo de busca ou altere o filtro de nicho.' : 'Crie sua primeira premiação ou personalize os exemplos para começar a construir seu histórico.'}</p>${state.awards.length ? '' : '<button class="btn primary" data-action="create-award">Criar minha primeira premiação</button>'}</div>`}`;
   }
   function renderAwardCard(award) {
     const editions = awardEditions(award.id);
     const nominationCount = state.nominations.filter(n => n.awardId === award.id).length;
     const categories = state.categories.filter(c => c.awardId === award.id).length;
-    return `<article class="award-card" style="--card-accent:${safeColor(award.color)}"><div class="award-card-top">${awardLogo(award)}<div class="card-menu"><div class="card-reorder"><button title="Mover para cima" data-action="reorder-award" data-id="${award.id}" data-direction="-1">▲</button><button title="Mover para baixo" data-action="reorder-award" data-id="${award.id}" data-direction="1">▼</button></div><button class="icon-button" title="Editar" data-action="edit-award" data-id="${award.id}">✎</button><button class="icon-button" title="Excluir premiação" data-action="delete-award" data-id="${award.id}">×</button></div></div><div class="award-card-body"><div class="pill-row" style="margin-bottom:10px"><span class="pill accent">${esc(award.niche || 'Sem nicho')}</span><span class="pill">${editions.length} ${editions.length===1?'edição':'edições'}</span></div><h3>${esc(award.name)}</h3><p>${esc(award.description || 'Sem descrição cadastrada.')}</p></div><div class="award-card-foot"><small>${categories} categorias · ${nominationCount} indicações</small><button class="open-award" data-action="open-award" data-id="${award.id}">Abrir arquivo ↗</button></div></article>`;
+    return `<article class="award-card" style="--card-accent:${safeColor(award.color)}" data-action="open-award" data-id="${award.id}" role="button" tabindex="0" aria-label="Abrir ${esc(award.name)}"><div class="award-card-top">${awardLogo(award)}<div class="card-menu"><div class="card-reorder"><button title="Mover para cima" data-action="reorder-award" data-id="${award.id}" data-direction="-1">▲</button><button title="Mover para baixo" data-action="reorder-award" data-id="${award.id}" data-direction="1">▼</button></div><button class="icon-button" title="Editar" data-action="edit-award" data-id="${award.id}">✎</button><button class="icon-button" title="Excluir premiação" data-action="delete-award" data-id="${award.id}">×</button></div></div><div class="award-card-body"><div class="pill-row" style="margin-bottom:10px"><span class="pill accent">${esc(award.niche || 'Sem nicho')}</span><span class="pill">${editions.length} ${editions.length===1?'edição':'edições'}</span></div><h3>${esc(award.name)}</h3><p>${esc(award.description || 'Sem descrição cadastrada.')}</p></div><div class="award-card-foot"><small>${categories} categorias · ${nominationCount} indicações</small><span class="open-award">Abrir premiação ↗</span></div></article>`;
   }
 
   function renderAward() {
@@ -824,7 +892,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const groupBlocks = groups.map(group => ({ group, entries: entries.filter(ce => ce.groupId === group.id) }));
     if (ungrouped.length) groupBlocks.push({ group: { id: '', name: 'Sem grupo' }, entries: ungrouped });
     const orderedBlocks = groupBlocks.sort((a,b) => (a.group.order ?? 999) - (b.group.order ?? 999));
-    return `<div class="edition-toolbar"><div class="edition-select-wrap"><label>EDIÇÃO</label><select class="select edition-select" id="editionSelect">${editions.map(e => `<option value="${e.id}" ${e.id===edition.id?'selected':''}>${esc(e.name || e.year)}</option>`).join('')}</select><button class="icon-button" title="Editar edição" data-action="edit-edition" data-id="${edition.id}">✎</button><div class="card-reorder"><button title="Mover edição para cima" data-action="reorder-edition" data-id="${edition.id}" data-direction="-1">▲</button><button title="Mover edição para baixo" data-action="reorder-edition" data-id="${edition.id}" data-direction="1">▼</button></div><button class="tiny-action" title="Excluir edição" data-action="delete-edition" data-id="${edition.id}">×</button></div><div class="inline-controls"><button class="btn small" data-action="create-group">＋ Grupo</button><button class="btn small" data-action="create-edition">＋ Edição</button><button class="btn small" data-action="link-category">↗ Vincular existente</button><button class="btn small primary" data-action="create-category">＋ Categoria</button></div></div>
+    return `<div class="edition-toolbar"><div class="edition-select-wrap"><label>EDIÇÃO</label><select class="select edition-select" id="editionSelect">${editions.map(e => `<option value="${e.id}" ${e.id===edition.id?'selected':''}>${esc(e.name || e.year)}</option>`).join('')}</select><button class="icon-button" title="Editar edição" data-action="edit-edition" data-id="${edition.id}">✎</button><div class="card-reorder"><button title="Mover edição para cima" data-action="reorder-edition" data-id="${edition.id}" data-direction="-1">▲</button><button title="Mover edição para baixo" data-action="reorder-edition" data-id="${edition.id}" data-direction="1">▼</button></div><button class="tiny-action" title="Excluir edição" data-action="delete-edition" data-id="${edition.id}">×</button></div><div class="inline-controls"><button class="btn small" data-action="create-group">＋ Grupo</button><button class="btn small" data-action="create-edition">＋ Edição</button><button class="btn small" data-action="link-category">↗ Vincular existente</button><button class="btn small" data-action="bulk-categories">＋ Categorias em lote</button><button class="btn small primary" data-action="create-category">＋ Categoria</button></div></div><div class="award-quick-actions"><strong>ADICIONAR RAPIDAMENTE</strong><button class="quick-action-btn" data-action="create-category">＋ Categoria</button><button class="quick-action-btn" data-action="quick-add-person">＋ Artista / pessoa</button><button class="quick-action-btn" data-action="quick-add-work">＋ Álbum / produção</button></div>
       ${orderedBlocks.length ? orderedBlocks.map(block => renderCategoryGroup(block.group, block.entries, edition)).join('') : `<div class="empty-state"><div class="empty-symbol">▦</div><h3>Esta edição ainda está vazia</h3><p>Adicione grupos para organizar a premiação ou crie categorias diretamente.</p><div class="inline-controls" style="justify-content:center"><button class="btn" data-action="create-group">＋ Criar grupo</button><button class="btn primary" data-action="create-category">＋ Criar categoria</button></div></div>`}`;
   }
   function renderCategoryGroup(group, entries, edition) {
@@ -835,7 +903,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const category = byId(state.categories, ce.categoryId);
     if (!category) return '';
     const nominations = sorted(state.nominations.filter(n => n.categoryEditionId === ce.id));
-    return `<article class="category-card"><div class="category-card-head"><div class="category-name-wrap"><span class="category-index">${String(index+1).padStart(2,'0')}</span><h4>${esc(ce.displayName || category.name)}</h4>${ce.active?'':'<span class="pill">ENCERRADA</span>'}<span class="category-count">${nominations.length} ${nominations.length===1?'indicado':'indicados'}</span>${(ce.minNominees||ce.maxNominees||ce.maxWinners||ce.eligibility)?`<span class="pill rule-pill">${ce.maxNominees?`máx. ${ce.maxNominees}`:ce.minNominees?`mín. ${ce.minNominees}`:'regras'}</span>`:''}${ce.minNominees>nominations.length?`<span class="pill warning-pill">faltam ${ce.minNominees-nominations.length} para o mínimo</span>`:''}</div><div class="inline-controls">${ce.active?`<div class="card-reorder"><button title="Mover categoria para cima" data-action="reorder-category" data-id="${ce.id}" data-direction="-1">▲</button><button title="Mover categoria para baixo" data-action="reorder-category" data-id="${ce.id}" data-direction="1">▼</button></div><button class="tiny-action" title="Editar categoria" data-action="edit-category" data-id="${ce.id}">✎</button><button class="tiny-action" title="Adicionar indicado" data-action="add-nomination" data-id="${ce.id}">＋</button><button class="tiny-action" title="Excluir categoria desta edição" data-action="remove-category-edition" data-id="${ce.id}">×</button>`:''}</div></div>
+    return `<article class="category-card"><div class="category-card-head"><div class="category-name-wrap"><span class="category-index">${String(index+1).padStart(2,'0')}</span><h4>${esc(ce.displayName || category.name)}</h4>${ce.active?'':'<span class="pill">ENCERRADA</span>'}<span class="category-count">${nominations.length} ${nominations.length===1?'indicado':'indicados'}</span>${(ce.minNominees||ce.maxNominees||ce.maxWinners||ce.eligibility)?`<span class="pill rule-pill">${ce.maxNominees?`máx. ${ce.maxNominees}`:ce.minNominees?`mín. ${ce.minNominees}`:'regras'}</span>`:''}${ce.minNominees>nominations.length?`<span class="pill warning-pill">faltam ${ce.minNominees-nominations.length} para o mínimo</span>`:''}</div><div class="inline-controls">${ce.active?`<div class="card-reorder"><button title="Mover categoria para cima" data-action="reorder-category" data-id="${ce.id}" data-direction="-1">▲</button><button title="Mover categoria para baixo" data-action="reorder-category" data-id="${ce.id}" data-direction="1">▼</button></div><button class="tiny-action" title="Editar categoria" data-action="edit-category" data-id="${ce.id}">✎</button><button class="category-add-nomination" data-action="add-nomination" data-id="${ce.id}">＋ Indicado</button><button class="tiny-action" title="Excluir categoria desta edição" data-action="remove-category-edition" data-id="${ce.id}">×</button>`:''}</div></div>
       ${nominations.length ? `<div class="nominee-grid">${nominations.map(n => renderNominee(n)).join('')}</div>` : `<div class="category-empty">Nenhum indicado cadastrado nesta categoria.</div>`}</article>`;
   }
   function renderNominee(n) {
@@ -847,10 +915,10 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const all = sorted(awardEntities(award.id)).filter(entity => entityFilter === 'all' || entity.kind === entityFilter);
     const countPeople = awardEntities(award.id).filter(e => e.kind === 'person').length;
     const countWorks = awardEntities(award.id).filter(e => e.kind === 'work').length;
-    return `<div class="catalog-toolbar"><div><h2>Indicados & Catálogo</h2><p class="lead" style="font-size:10px;margin-top:5px">Um diretório de pessoas e obras utilizadas nesta premiação.</p></div><div class="inline-controls"><button class="btn" data-action="open-duplicates">◇ Ver duplicatas</button><button class="btn" data-action="link-entity">↗ Vincular do catálogo geral</button><button class="btn primary" data-action="create-entity">＋ Novo registro</button></div></div>
+    return `<div class="catalog-toolbar"><div><h2>Indicados & Catálogo</h2><p class="lead" style="font-size:10px;margin-top:5px">Cadastre artistas, álbuns, músicas, filmes, séries e produções sem sair desta premiação.</p></div><div class="inline-controls"><button class="btn" data-action="open-duplicates">◇ Ver duplicatas</button><button class="btn" data-action="link-entity">↗ Vincular do catálogo geral</button><button class="btn" data-action="quick-add-person">＋ Artista / pessoa</button><button class="btn primary" data-action="quick-add-work">＋ Álbum / produção</button></div></div>
       <div class="quick-summary"><div class="stat-box"><small>PESSOAS</small><strong>${countPeople}</strong></div><div class="stat-box"><small>OBRAS / PRODUÇÕES</small><strong>${countWorks}</strong></div><div class="stat-box"><small>VÍNCULOS</small><strong>${state.entityRelations.filter(r => linkedEntityIds(award.id).has(r.personId) || linkedEntityIds(award.id).has(r.workId)).length}</strong></div></div>
       <div class="catalog-toolbar"><div class="catalog-filters"><button class="filter-chip ${entityFilter==='all'?'active':''}" data-action="entity-filter" data-filter="all">Todos</button><button class="filter-chip ${entityFilter==='person'?'active':''}" data-action="entity-filter" data-filter="person">Pessoas</button><button class="filter-chip ${entityFilter==='work'?'active':''}" data-action="entity-filter" data-filter="work">Obras</button></div><span class="pill">${all.length} registros</span></div>
-      ${all.length ? `<div class="entity-grid">${all.map(e => renderEntityCard(e)).join('')}</div>` : `<div class="empty-state"><div class="empty-symbol">◇</div><h3>Catálogo ainda vazio</h3><p>Cadastre artistas, criadores, álbuns, filmes, séries ou qualquer outro tipo de entidade.</p><button class="btn primary" data-action="create-entity">Adicionar primeiro registro</button></div>`}`;
+      ${all.length ? `<div class="entity-grid">${all.map(e => renderEntityCard(e)).join('')}</div>` : `<div class="empty-state"><div class="empty-symbol">◇</div><h3>Catálogo ainda vazio</h3><p>Cadastre artistas, criadores, álbuns, filmes, séries ou qualquer outro tipo de entidade.</p><div class="inline-controls" style="justify-content:center"><button class="btn" data-action="quick-add-person">Adicionar artista / pessoa</button><button class="btn primary" data-action="quick-add-work">Adicionar álbum / produção</button></div></div>`}`;
   }
   function renderEntityCard(entity) {
     const isPerson = entity.kind === 'person';
@@ -869,7 +937,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const first = catEntries.length ? editionLabel(catEntries[0].editionId) : 'Não definida';
     const latestAwardEdition = allAwardEditions.at(-1);
     const hasActive = Boolean(latestAwardEdition && categoryEdition(selected.id, latestAwardEdition.id)?.active);
-    return `<div class="section-head"><div><h2>Categorias · Histórico & Evolução</h2><p>Identidade histórica, vigência e relações entre categorias.</p></div><button class="btn primary" data-action="create-category">＋ Nova categoria</button></div>
+    return `<div class="section-head"><div><h2>Categorias · Histórico & Evolução</h2><p>Identidade histórica, vigência e relações entre categorias.</p></div><div class="inline-controls"><button class="btn small" data-action="bulk-categories">＋ Adicionar em lote</button><button class="btn primary" data-action="create-category">＋ Nova categoria</button></div></div>
       <div class="history-layout"><section class="history-list"><div class="history-list-head"><b style="font-size:10px">Todas as categorias</b><span class="pill">${cats.length}</span></div><div class="history-list-items">${sorted(cats).map(c => { const count = state.categoryEditions.filter(ce => ce.categoryId===c.id).length; return `<button class="history-item ${c.id===selected.id?'active':''}" data-action="select-history-category" data-id="${c.id}"><span><b>${esc(c.name)}</b><small>${count} ${count===1?'edição':'edições'} · ${state.categoryLineage.some(l=>l.fromCategoryId===c.id||l.toCategoryId===c.id)?'com ramificação':'histórico'}</small></span><span style="color:${hasActive&&c.id===selected.id?'var(--green)':'var(--subtle)'}">›</span></button>`; }).join('')}</div></section>
       <section class="history-detail"><div class="inline-controls" style="justify-content:space-between"><span class="pill ${hasActive?'accent':''}">${hasActive?'ATIVA':'EXTINTA'}</span><div class="inline-controls"><button class="btn small" data-action="edit-category-master" data-id="${selected.id}">Editar</button><button class="btn small" data-action="split-category" data-id="${selected.id}">Dividir categoria</button>${hasActive?`<button class="btn small" data-action="end-category" data-id="${selected.id}">Encerrar</button>`:''}<button class="btn small danger" data-action="delete-category" data-id="${selected.id}">Excluir</button></div></div><h2 style="margin-top:14px">${esc(selected.name)}</h2><p class="detail-meta">Estreia: ${esc(first)} · ${catEntries.length} edição(ões) registrada(s)</p><div class="timeline">${allAwardEditions.map(edition => { const ce = categoryEdition(selected.id, edition.id); const noms = ce ? state.nominations.filter(n=>n.categoryEditionId===ce.id) : []; const winners = noms.filter(n=>n.winner).map(n=>displayNomination(n).title); return `<div class="timeline-row ${ce?.active?'active':''}"><b>${esc(edition.name || edition.year)}</b><small>${ce ? (ce.active ? `Ativa · ${esc(ce.displayName || selected.name)}` : 'Registro histórico inativo') : 'Não existiu nesta edição'}${noms.length ? `<br>${noms.length} indicações · ${winners.length ? `Vencedor(es): ${esc(winners.join(', '))}` : 'Sem vencedor marcado'}` : ''}</small></div>`; }).join('')}</div>
         ${(lineageOut.length || lineageIn.length) ? `<div class="lineage-box"><b style="color:var(--text)">Relações históricas</b><br>${lineageIn.map(l=>`Originada de “${esc(byId(state.categories,l.fromCategoryId)?.name || 'Categoria removida')}” por ${esc(l.type)} a partir de ${esc(editionLabel(l.effectiveEditionId))}.`).concat(lineageOut.map(l=>`Deu origem a “${esc(byId(state.categories,l.toCategoryId)?.name || 'Categoria removida')}” por ${esc(l.type)} a partir de ${esc(editionLabel(l.effectiveEditionId))}.`)).join('<br>')}</div>` : ''}
@@ -1247,22 +1315,39 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const groups = sorted(state.groups.filter(g=>g.awardId===award.id));
     const editing = !!ce;
     const name = ce ? (ce.displayName || category?.name) : '';
-    showModal({ title: editing?'Editar categoria nesta edição':'Nova categoria', eyebrow:'CATEGORIAS', form:'category', submit:editing?'Salvar categoria':'Criar categoria', body:`<div class="form-grid"><div class="full"><label class="field-label">Nome da categoria *</label><input class="field" name="name" required maxlength="100" value="${esc(name||'')}" placeholder="Ex.: Melhor Artista, Série do Ano..."></div><div><label class="field-label">Grupo</label><select class="select" name="groupId"><option value="">Sem grupo</option>${groups.map(g=>`<option value="${g.id}" ${(ce?.groupId===g.id || (!ce && defaultGroupId===g.id))?'selected':''}>${esc(g.name)}</option>`).join('')}</select></div><div><label class="field-label">Ordem nesta edição</label><input class="field" name="order" type="number" min="0" value="${ce?.order ?? state.categoryEditions.filter(x=>x.editionId===edition?.id).length}"></div><div class="full"><label class="field-label">Descrição / observações históricas</label><textarea class="textarea" name="description" placeholder="Critérios, regras ou notas sobre a categoria...">${esc(category?.description||'')}</textarea></div><div class="full rules-heading">REGRAS DESTA CATEGORIA NESTA EDIÇÃO</div><div><label class="field-label">Mínimo de indicados</label><input class="field" name="minNominees" type="number" min="0" value="${ce?.minNominees??0}"><small class="hint">0 = sem mínimo</small></div><div><label class="field-label">Máximo de indicados</label><input class="field" name="maxNominees" type="number" min="0" value="${ce?.maxNominees??0}"><small class="hint">0 = ilimitado</small></div><div><label class="field-label">Máximo de vencedores</label><input class="field" name="maxWinners" type="number" min="0" value="${ce?.maxWinners??1}"><small class="hint">0 = sem limite, se empates permitidos</small></div><div><label class="field-label">Permitir empate?</label><select class="select" name="allowTies"><option value="true" ${(ce?.allowTies??false)?'selected':''}>Sim</option><option value="false" ${!(ce?.allowTies??false)?'selected':''}>Não</option></select></div><div class="full"><label class="field-label">Critérios de elegibilidade</label><textarea class="textarea" name="eligibility" placeholder="Ex.: obras lançadas entre janeiro e dezembro...">${esc(ce?.eligibility||'')}</textarea></div></div><p class="hint">A categoria mantém uma identidade histórica. Este formulário altera o nome e o grupo especificamente nesta edição; o histórico anterior não será reescrito.</p>` });
+    showModal({ title: editing?'Editar categoria nesta edição':'Nova categoria', eyebrow:'CATEGORIAS', form:'category', submit:editing?'Salvar categoria':'Criar categoria', body:`<div class="form-grid"><div class="full"><label class="field-label">Nome da categoria *</label><input class="field" name="name" required maxlength="100" value="${esc(name||'')}" placeholder="Ex.: Melhor Artista, Série do Ano..."></div><div><label class="field-label">Grupo</label><select class="select" name="groupId"><option value="">Sem grupo</option>${groups.map(g=>`<option value="${g.id}" ${(ce?.groupId===g.id || (!ce && defaultGroupId===g.id))?'selected':''}>${esc(g.name)}</option>`).join('')}</select></div><div><label class="field-label">Ordem nesta edição</label><input class="field" name="order" type="number" min="0" value="${ce?.order ?? state.categoryEditions.filter(x=>x.editionId===edition?.id).length}"></div><details class="form-advanced"><summary>Descrição, regras e opções avançadas (opcional)</summary><div class="form-advanced-content"><div class="form-grid"><div class="full"><label class="field-label">Descrição / observações históricas</label><textarea class="textarea" name="description" placeholder="Critérios, regras ou notas sobre a categoria...">${esc(category?.description||'')}</textarea></div><div class="full rules-heading">REGRAS DESTA CATEGORIA NESTA EDIÇÃO</div><div><label class="field-label">Mínimo de indicados</label><input class="field" name="minNominees" type="number" min="0" value="${ce?.minNominees??0}"><small class="hint">0 = sem mínimo</small></div><div><label class="field-label">Máximo de indicados</label><input class="field" name="maxNominees" type="number" min="0" value="${ce?.maxNominees??0}"><small class="hint">0 = ilimitado</small></div><div><label class="field-label">Máximo de vencedores</label><input class="field" name="maxWinners" type="number" min="0" value="${ce?.maxWinners??1}"><small class="hint">0 = sem limite, se empates permitidos</small></div><div><label class="field-label">Permitir empate?</label><select class="select" name="allowTies"><option value="true" ${(ce?.allowTies??false)?'selected':''}>Sim</option><option value="false" ${!(ce?.allowTies??false)?'selected':''}>Não</option></select></div><div class="full"><label class="field-label">Critérios de elegibilidade</label><textarea class="textarea" name="eligibility" placeholder="Ex.: obras lançadas entre janeiro e dezembro...">${esc(ce?.eligibility||'')}</textarea></div></div></div></details>${!editing?`<details class="form-advanced"><summary>Origem histórica (opcional)</summary><div class="form-advanced-content"><div class="form-grid"><div class="full"><label class="field-label">Esta categoria nasceu de qual categoria?</label><select class="select" name="parentCategoryId"><option value="">Sem categoria de origem</option>${awardCategories(award.id).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div><label class="field-label">Tipo de relação</label><select class="select" name="lineageType"><option value="derivação">Derivação</option><option value="desdobramento">Desdobramento</option><option value="sucessão">Sucessão</option></select></div><div><label class="field-label">Edição em que surgiu</label><input class="field" value="${esc(edition.name||edition.year)}" disabled><small class="hint">A edição selecionada na tela será usada como marco histórico.</small></div></div><p class="hint">O vínculo registra a origem sem apagar nem encerrar automaticamente a categoria anterior. Para encerrar a anterior, use “Encerrar categoria”.</p></div></details>`:''}</div><p class="hint">O básico é suficiente para criar a categoria. As regras avançadas e a origem histórica são opcionais.</p>` });
     $('#dialogForm').dataset.id = ce?.id || '';
     $('#dialogForm').dataset.categoryId = category?.id || '';
     $('#dialogForm').dataset.editionId = edition?.id || ce?.editionId || '';
   }
+  function categoryBatchRowMarkup(name = '') {
+    const award = currentAward();
+    const editions = awardEditions(award.id);
+    const groups = sorted(state.groups.filter(g=>g.awardId===award.id));
+    const categories = awardCategories(award.id);
+    const defaultEditionId = selectedEditionId || editions.at(-1)?.id || '';
+    return `<div class="bulk-cat-row"><div class="cat-name-field"><label class="field-label">Nome da categoria *</label><input class="field" name="bulkName" maxlength="100" value="${esc(name)}" placeholder="Ex.: Melhor Álbum"></div><div class="cat-edition-field"><label class="field-label">Edição *</label><select class="select" name="bulkEdition" required>${editions.map(e=>`<option value="${e.id}" ${e.id===defaultEditionId?'selected':''}>${esc(e.name||e.year)}</option>`).join('')}</select></div><div class="cat-group-field"><label class="field-label">Grupo</label><select class="select" name="bulkGroup"><option value="">Sem grupo</option>${groups.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div><div class="cat-origin-field"><label class="field-label">Categoria de origem (opcional)</label><select class="select" name="bulkParent"><option value="">Nenhuma</option>${categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="cat-origin-type"><label class="field-label">Relação</label><select class="select" name="bulkLineageType"><option value="derivação">Derivação</option><option value="desdobramento">Desdobramento</option><option value="sucessão">Sucessão</option></select></div><button type="button" class="bulk-cat-remove" data-bulk-remove-row title="Remover linha" aria-label="Remover linha">×</button></div>`;
+  }
+
+  function openCategoryBatchForm() {
+    const award = currentAward();
+    const editions = awardEditions(award.id);
+    if (!editions.length) { toast('Crie uma edição antes de adicionar categorias.', 'error'); return; }
+    showModal({ title:'Adicionar categorias em lote', eyebrow:'CADASTRO EM LOTE', form:'category-batch', submit:'Adicionar categorias', wide:true, body:`<p class="bulk-category-intro">Cadastre várias categorias de uma vez. Em cada linha, escolha a edição, o grupo (ou “Sem grupo”) e, opcionalmente, a categoria que deu origem a ela. As linhas podem pertencer a edições e grupos diferentes.</p><div class="bulk-category-tools"><div><label class="field-label">Colar lista de categorias</label><textarea class="textarea" id="bulkCategoryPaste" rows="2" placeholder="Uma categoria por linha&#10;Melhor Álbum&#10;Melhor Música&#10;Melhor Artista"></textarea></div><button type="button" class="btn" data-bulk-fill-lines>Gerar linhas da lista</button></div><div class="inline-controls" style="justify-content:space-between;margin-bottom:9px"><b style="font-size:10px">CATEGORIAS A ADICIONAR</b><button type="button" class="btn small" data-bulk-add-row>＋ Adicionar linha</button></div><div class="bulk-category-rows" id="bulkCategoryRows">${categoryBatchRowMarkup()}</div><p class="hint">As relações de origem são apenas históricas: adicionar uma categoria derivada não encerra automaticamente a categoria anterior. Use a opção “Encerrar” quando isso fizer parte da evolução da premiação.</p>` });
+  }
+
   function openCategoryMasterForm(category) {
     showModal({ title:'Editar identidade da categoria', eyebrow:'HISTÓRICO DA CATEGORIA', form:'category-master', submit:'Salvar categoria', body:`<div class="form-grid"><div class="full"><label class="field-label">Nome de referência *</label><input class="field" name="name" required maxlength="100" value="${esc(category.name)}"></div><div class="full"><label class="field-label">Descrição</label><textarea class="textarea" name="description">${esc(category.description||'')}</textarea></div></div><p class="hint">Este é o nome de referência da categoria. Os nomes exibidos em cada edição permanecem preservados no histórico.</p>` });
     $('#dialogForm').dataset.id = category.id;
   }
 
-  function openEntityForm(entity = null, awardId = currentAward()?.id || null) {
+  function openEntityForm(entity = null, awardId = currentAward()?.id || null, defaultKind = 'person') {
     const editing = !!entity;
-    const subtypeOptions = entity?.kind === 'work' ? ['Álbum','Single','Videoclipe','Filme','Série','Novela','Peça de teatro','Jogo','Podcast','Livro','Outro'] : ['Cantor','Cantora','Artista','Ator','Atriz','Diretor(a)','Criador(a)','Influenciador(a)','Apresentador(a)','Outro'];
+    const selectedKind = entity?.kind || defaultKind;
+    const subtypeOptions = selectedKind === 'work' ? ['Música','Faixa musical','Single','EP','Álbum','Videoclipe','Filme','Série','Novela','Peça de teatro','Jogo','Podcast','Livro','Outro'] : ['Cantor','Cantora','Artista','Banda / grupo musical','Compositor(a)','Produtor(a)','Ator','Atriz','Diretor(a)','Criador(a)','Influenciador(a)','Apresentador(a)','Outro'];
     const extraText = entity?.metadata ? JSON.stringify(entity.metadata, null, 2) : '';
     showModal({ title: editing?'Editar registro':'Adicionar ao catálogo', eyebrow:'CATÁLOGO CENTRAL', form:'entity', submit:editing?'Salvar registro':'Adicionar registro', wide:true, body:`<div class="form-grid"><div class="full">${imagePickerMarkup(entity?.image || null)}</div>
-      <div><label class="field-label">Modelo de entidade *</label><select class="select" name="kind" id="entityKind"><option value="person" ${(!entity||entity.kind==='person')?'selected':''}>Pessoa / artista / criador</option><option value="work" ${entity?.kind==='work'?'selected':''}>Obra / produção independente</option></select></div>
+      <div><label class="field-label">Modelo de entidade *</label><select class="select" name="kind" id="entityKind"><option value="person" ${selectedKind==='person'?'selected':''}>Pessoa / artista / criador</option><option value="work" ${selectedKind==='work'?'selected':''}>Obra / produção independente</option></select></div>
       <div><label class="field-label">Tipo / função</label><input class="field" name="subtype" list="subtypeSuggestions" value="${esc(entity?.subtype||'')}" placeholder="Ex.: Cantora, Série, Álbum..." /><datalist id="subtypeSuggestions">${subtypeOptions.map(s=>`<option>${s}</option>`).join('')}</datalist></div>
       <div class="full"><label class="field-label">Nome *</label><input class="field" name="name" required maxlength="120" value="${esc(entity?.name||'')}" placeholder="Nome da pessoa ou obra"></div>
       <div class="full"><label class="field-label">Descrição curta / subtítulo</label><input class="field" name="subtitle" maxlength="120" value="${esc(entity?.subtitle||'')}" placeholder="Ex.: Artista pop · Drama · 2 temporadas"></div>
@@ -1272,15 +1357,15 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     $('#dialogForm').dataset.id = entity?.id || '';
     $('#dialogForm').dataset.awardId = awardId || '';
   }
-  function openNominationForm(ce, nomination = null) {
+  function openNominationForm(ce, nomination = null, prefillEntityId = null) {
     const award = currentAward();
     const entities = awardEntities(award.id);
     const people = entities.filter(e=>e.kind==='person');
     const works = entities.filter(e=>e.kind==='work');
-    const personOpts = people.map(e=>`<option value="${e.id}" ${nomination?.personId===e.id?'selected':''}>${esc(e.name)} · ${esc(e.subtype||'Pessoa')}</option>`).join('');
-    const workOpts = works.map(e=>`<option value="${e.id}" ${nomination?.workId===e.id?'selected':''}>${esc(e.name)} · ${esc(e.subtype||'Obra')}</option>`).join('');
+    const personOpts = people.map(e=>`<option value="${e.id}" ${nomination?.personId===e.id || (!nomination && prefillEntityId===e.id)?'selected':''}>${esc(e.name)} · ${esc(e.subtype||'Pessoa')}</option>`).join('');
+    const workOpts = works.map(e=>`<option value="${e.id}" ${nomination?.workId===e.id || (!nomination && prefillEntityId===e.id)?'selected':''}>${esc(e.name)} · ${esc(e.subtype||'Obra')}</option>`).join('');
     const category = categoryByEditionId(ce.id);
-    showModal({ title: nomination?'Editar indicação':'Adicionar indicado', eyebrow:`${esc(ce.displayName || category?.name || 'CATEGORIA')}`, form:'nomination', submit:nomination?'Salvar indicação':'Adicionar indicado', body:`<div class="form-grid"><div class="full"><label class="field-label">Pessoa / artista / criador</label><select class="select" name="personId"><option value="">Nenhuma pessoa</option>${personOpts}</select></div><div class="full"><label class="field-label">Obra / produção</label><select class="select" name="workId"><option value="">Nenhuma obra</option>${workOpts}</select></div><div class="full"><label style="display:flex;align-items:center;gap:9px;color:var(--muted);font-size:10px"><input type="checkbox" name="winner" ${nomination?.winner?'checked':''}> Marcar como vencedor</label></div><div class="full"><button type="button" class="btn small" data-action="create-entity-from-nomination">＋ Cadastrar pessoa ou obra</button><div class="hint">Escolha uma pessoa, uma obra ou ambas. Exemplo: Melhor Atriz → Pessoa + Série/Filme.</div></div></div>` });
+    showModal({ title: nomination?'Editar indicação':'Adicionar indicado', eyebrow:`${esc(ce.displayName || category?.name || 'CATEGORIA')}`, form:'nomination', submit:nomination?'Salvar indicação':'Adicionar indicado', body:`<div class="form-grid"><div class="full"><label class="field-label">Pessoa / artista / criador</label><select class="select" name="personId"><option value="">Nenhuma pessoa</option>${personOpts}</select></div><div class="full"><label class="field-label">Obra / produção</label><select class="select" name="workId"><option value="">Nenhuma obra</option>${workOpts}</select></div><div class="full"><label style="display:flex;align-items:center;gap:9px;color:var(--muted);font-size:10px"><input type="checkbox" name="winner" ${nomination?.winner?'checked':''}> Marcar como vencedor</label></div><div class="full"><div class="quick-create-row"><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="person">＋ Cadastrar artista / pessoa</button><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="work">＋ Cadastrar álbum / produção</button></div><div class="hint">Você pode indicar somente uma pessoa, somente uma obra ou combinar as duas. Ao cadastrar aqui, o Premium retorna automaticamente para esta indicação.</div></div></div>` });
     $('#dialogForm').dataset.id = nomination?.id || '';
     $('#dialogForm').dataset.categoryEditionId = ce.id;
   }
@@ -1375,6 +1460,12 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
           const category = { id:uid('category'), awardId:currentAward().id, name:value('name'), description:value('description'), order:state.categories.filter(c=>c.awardId===currentAward().id).length };
           state.categories.push(category);
           state.categoryEditions.push({ id:uid('categoryEdition'), categoryId:category.id, editionId, groupId:value('groupId')||null, order:Math.max(0,Number(value('order'))||0), displayName:value('name'), active:true, minNominees:Math.max(0,Number(value('minNominees'))||0), maxNominees:Math.max(0,Number(value('maxNominees'))||0), maxWinners:Math.max(0,Number(value('maxWinners'))||0), allowTies:value('allowTies')==='true', eligibility:value('eligibility') });
+          const parentCategoryId=value('parentCategoryId');
+          if (parentCategoryId) {
+            const parent=byId(state.categories,parentCategoryId);
+            if (!parent || parent.awardId!==category.awardId || parent.id===category.id) throw new Error('A categoria de origem selecionada é inválida.');
+            state.categoryLineage.push({ id:uid('lineage'), fromCategoryId:parent.id, toCategoryId:category.id, effectiveEditionId:editionId, type:value('lineageType')||'derivação' });
+          }
         }
         await saveState(); closeModal(); render(); toast(editingId?'Categoria atualizada.':'Categoria criada.');
       } else if (formType === 'category-link') {
@@ -1384,6 +1475,37 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
         if (categoryEdition(category.id, edition.id)) throw new Error('Esta categoria já está vinculada à edição.');
         state.categoryEditions.push({ id:uid('categoryEdition'), categoryId:category.id, editionId:edition.id, groupId:value('groupId')||null, order:Math.max(0,Number(value('order'))||0), displayName:category.name, active:true, minNominees:0, maxNominees:0, maxWinners:1, allowTies:false, eligibility:'' });
         await saveState(); closeModal(); render(); toast('Categoria vinculada à edição.');
+      } else if (formType === 'category-batch') {
+        const rows = $$('.bulk-cat-row', form);
+        const prepared = rows.map((row,index)=>({
+          name:row.querySelector('[name="bulkName"]')?.value.trim() || '',
+          editionId:row.querySelector('[name="bulkEdition"]')?.value || '',
+          groupId:row.querySelector('[name="bulkGroup"]')?.value || null,
+          parentCategoryId:row.querySelector('[name="bulkParent"]')?.value || null,
+          lineageType:row.querySelector('[name="bulkLineageType"]')?.value || 'derivação',
+          index
+        })).filter(row=>row.name);
+        if (!prepared.length) throw new Error('Adicione pelo menos uma categoria com nome.');
+        const seen = new Set();
+        for (const row of prepared) {
+          const normalized = row.name.toLocaleLowerCase('pt-BR');
+          if (seen.has(normalized)) throw new Error(`A categoria “${row.name}” aparece mais de uma vez no lote.`);
+          seen.add(normalized);
+          const edition = byId(state.editions,row.editionId);
+          if (!edition || edition.awardId!==currentAward().id) throw new Error(`A edição selecionada para “${row.name}” não pertence a esta premiação.`);
+          if (row.groupId && byId(state.groups,row.groupId)?.awardId!==currentAward().id) throw new Error(`O grupo selecionado para “${row.name}” não pertence a esta premiação.`);
+          if (row.parentCategoryId && (row.parentCategoryId===undefined || byId(state.categories,row.parentCategoryId)?.awardId!==currentAward().id)) throw new Error(`A categoria de origem de “${row.name}” é inválida.`);
+        }
+        const created = [];
+        for (const row of prepared) {
+          const category = { id:uid('category'), awardId:currentAward().id, name:row.name, description:'', order:state.categories.filter(c=>c.awardId===currentAward().id).length };
+          state.categories.push(category);
+          const order = state.categoryEditions.filter(ce=>ce.editionId===row.editionId && (ce.groupId||null)===(row.groupId||null)).length;
+          state.categoryEditions.push({ id:uid('categoryEdition'), categoryId:category.id, editionId:row.editionId, groupId:row.groupId, order, displayName:row.name, active:true, minNominees:0, maxNominees:0, maxWinners:1, allowTies:false, eligibility:'' });
+          if (row.parentCategoryId) state.categoryLineage.push({ id:uid('lineage'), fromCategoryId:row.parentCategoryId, toCategoryId:category.id, effectiveEditionId:row.editionId, type:row.lineageType });
+          created.push(category);
+        }
+        await saveState(); closeModal(); render(); toast(`${created.length} ${created.length===1?'categoria adicionada':'categorias adicionadas'} com sucesso.`);
       } else if (formType === 'category-master') {
         const record = byId(state.categories, editingId);
         if (!record) throw new Error('Categoria não encontrada.');
@@ -1401,7 +1523,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
         const awardId = form.dataset.awardId;
         if (awardId && check('linkAward') && !state.entityAwards.some(l=>l.awardId===awardId&&l.entityId===record.id)) state.entityAwards.push({ id:uid('entityAward'), awardId, entityId:record.id });
         await saveState(); closeModal(); render(); toast(editingId?'Cadastro atualizado.':'Registro adicionado ao catálogo.');
-        if (!editingId && returnNominationCategoryId) { const ce = byId(state.categoryEditions, returnNominationCategoryId); returnNominationCategoryId = null; if (ce) openNominationForm(ce); }
+        if (!editingId && returnNominationCategoryId) { const ce = byId(state.categoryEditions, returnNominationCategoryId); returnNominationCategoryId = null; if (ce) openNominationForm(ce, null, record.id); }
       } else if (formType === 'nomination') {
         const personId = value('personId') || null, workId = value('workId') || null;
         if (!personId && !workId) throw new Error('Selecione uma pessoa, uma obra ou ambas.');
@@ -1667,6 +1789,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       case 'edit-group': openGroupForm(byId(state.groups,id)); break;
       case 'delete-group': await deleteGroup(id); break;
       case 'create-category': openCategoryForm(null,null,target.dataset.groupId||null); break;
+      case 'bulk-categories': openCategoryBatchForm(); break;
       case 'link-category': openCategoryLinkForm(); break;
       case 'edit-category': {const ce=byId(state.categoryEditions,id); openCategoryForm(ce,byId(state.categories,ce.categoryId)); break;}
       case 'edit-category-master': openCategoryMasterForm(byId(state.categories,id)); break;
@@ -1681,6 +1804,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       case 'award-tab': activeTab=target.dataset.tab; if(activeTab==='history') selectedCategoryId=null; render(); break;
       case 'entity-filter': entityFilter=target.dataset.filter; render(); break;
       case 'create-entity': openEntityForm(null,currentAward().id); break;
+      case 'quick-add-person': openEntityForm(null,currentAward()?.id || null,'person'); break;
+      case 'quick-add-work': openEntityForm(null,currentAward()?.id || null,'work'); break;
       case 'link-entity': openEntityLinkForm(currentAward().id); break;
       case 'create-entity-global': openEntityForm(null,null); break;
       case 'open-entity': openEntityProfile(byId(state.entities,id)); break;
@@ -1720,14 +1845,21 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       case 'search-open-person': case 'search-open-work': openEntityProfile(byId(state.entities,id));break;
       case 'search-open-nomination': {const n=byId(state.nominations,id);if(n){route={page:'award',awardId:n.awardId};activeTab='editions';selectedEditionId=n.editionId;render();}break;}
       case 'pick-image': $('#imagePicker .image-file')?.click(); break;
+      case 'paste-image-clipboard': try { await readImageFromClipboard(); } catch(error) { toast(error.message||'Não foi possível colar a imagem.','error'); } break;
+      case 'copy-image-clipboard': try { await copyPendingImageToClipboard(); } catch(error) { toast(error.message||'Não foi possível copiar a imagem.','error'); } break;
       case 'clear-image': setPendingImage(null); if($('#imageUrlInput'))$('#imageUrlInput').value=''; break;
       case 'load-image-url': {const input=$('#imageUrlInput');const url=input?.value.trim();if(!url) {toast('Cole uma URL primeiro.','error');break;} try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();setPendingImage({type:'url',value:parsed.href});toast('URL da imagem adicionada.');}catch{toast('Informe uma URL HTTP ou HTTPS válida.','error');}break;}
       default: break;
     }
   });
   $('#appContent').addEventListener('keydown', event => {
-    const target=event.target.closest('[data-action="open-entity"]');
-    if(target && (event.key==='Enter'||event.key===' ')){event.preventDefault();openEntityProfile(byId(state.entities,target.dataset.id));}
+    const target=event.target.closest('[data-action="open-entity"], [data-action="open-award"]');
+    if(target && (event.key==='Enter'||event.key===' ')){
+      event.preventDefault();
+      if(target.dataset.action==='open-award'){
+        const id=target.dataset.id;route={page:'award',awardId:id};activeTab='editions';selectedEditionId=awardEditions(id).at(-1)?.id||null;entityFilter='all';selectedCategoryId=null;render();
+      } else openEntityProfile(byId(state.entities,target.dataset.id));
+    }
   });
   $('#appContent').addEventListener('change', event => {
     if(event.target.id==='editionSelect'){selectedEditionId=event.target.value;render();}
@@ -1739,6 +1871,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   $('#modalBody').addEventListener('click', async event => {
     const target=event.target.closest('[data-action]'); if(!target)return;
     if(target.dataset.action==='pick-image') $('#imagePicker .image-file')?.click();
+    if(target.dataset.action==='paste-image-clipboard'){try{await readImageFromClipboard();}catch(error){toast(error.message||'Não foi possível colar a imagem.','error');}}
+    if(target.dataset.action==='copy-image-clipboard'){try{await copyPendingImageToClipboard();}catch(error){toast(error.message||'Não foi possível copiar a imagem.','error');}}
     if(target.dataset.action==='clear-image') setPendingImage(null);
     if(target.dataset.action==='resize-128') await resizePendingImage128();
     if(target.dataset.action==='merge-entities') await mergeEntities(target.dataset.keep,target.dataset.merge);
@@ -1746,7 +1880,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       const input=$('#imageUrlInput'); const url=input?.value.trim();
       try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();setPendingImage({type:'url',value:parsed.href});toast('URL da imagem adicionada.');}catch{toast('Informe uma URL HTTP ou HTTPS válida.','error');}
     }
-    if(target.dataset.action==='create-entity-from-nomination'){const ceId=$('#dialogForm').dataset.categoryEditionId;returnNominationCategoryId=ceId;openEntityForm(null,currentAward().id);}
+    if(target.dataset.action==='create-entity-from-nomination'){const ceId=$('#dialogForm').dataset.categoryEditionId;returnNominationCategoryId=ceId;openEntityForm(null,currentAward().id,target.dataset.kind==='work'?'work':'person');}
     if(target.dataset.action==='edit-entity'){const entity=byId(state.entities,target.dataset.id);closeModal();openEntityForm(entity,null);}
     if(target.dataset.action==='delete-entity'){await deleteEntity(target.dataset.id);}
     if(target.dataset.action==='add-relation'){const entity=byId(state.entities,target.dataset.id);if(entity)openRelationForm(entity);}
@@ -1780,6 +1914,29 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   });
   $('#modalBackdrop').addEventListener('click', event => {if(event.target.id==='modalBackdrop')closeModal();});
   $('#closeModal').addEventListener('click', closeModal);
+  $('#modalBody').addEventListener('click', event => {
+    const add = event.target.closest('[data-bulk-add-row]');
+    const remove = event.target.closest('[data-bulk-remove-row]');
+    const fill = event.target.closest('[data-bulk-fill-lines]');
+    const rows = $('#bulkCategoryRows');
+    if (add && rows) { rows.insertAdjacentHTML('beforeend', categoryBatchRowMarkup()); return; }
+    if (remove && rows) {
+      if (rows.querySelectorAll('.bulk-cat-row').length > 1) remove.closest('.bulk-cat-row').remove();
+      else { const input=remove.closest('.bulk-cat-row')?.querySelector('[name="bulkName"]'); if(input)input.value=''; }
+      return;
+    }
+    if (fill && rows) {
+      const lines = ($('#bulkCategoryPaste')?.value || '').split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+      if (!lines.length) { toast('Cole uma categoria por linha para gerar os campos.', 'error'); return; }
+      const currentRows=[...rows.querySelectorAll('.bulk-cat-row')];
+      lines.forEach((line,index)=>{
+        let row = currentRows[index];
+        if (!row) { rows.insertAdjacentHTML('beforeend', categoryBatchRowMarkup(line)); row=rows.lastElementChild; }
+        else row.querySelector('[name="bulkName"]').value=line;
+      });
+      toast(`${lines.length} linha(s) preenchida(s). Revise edição e grupo antes de salvar.`);
+    }
+  });
   $('#modalBody').addEventListener('submit', handleForm);
   document.addEventListener('keydown', event => {
     if(event.key==='Escape'&&!$('#modalBackdrop').classList.contains('hidden'))closeModal();
