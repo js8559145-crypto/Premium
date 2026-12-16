@@ -264,7 +264,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
 .image-picker-copy small { display: block; color: var(--muted); font-size: 8px; line-height: 1.5; margin: 5px 0 8px; }
 .image-picker-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
 .image-picker-buttons .btn { font-size:8px; }
-.image-clipboard-note { display:block;color:var(--subtle);font-size:8px;line-height:1.5;margin-top:7px; }
+.image-paste-field { width:100%; min-width:0; margin:5px 0 8px; }
+.image-paste-field::placeholder { color:var(--muted); }
 .image-picker:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .award-quick-actions { display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2); }
 .award-quick-actions strong { font-size:9px;letter-spacing:.08em;color:var(--muted);margin-right:3px; }
@@ -584,7 +585,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
         { id: 'nom_s4', awardId: awardScreen, editionId: edS25, categoryEditionId: 'ce_series_25', personId: null, workId: wMargem, winner: true, order: 0 },
         { id: 'nom_s5', awardId: awardScreen, editionId: edS25, categoryEditionId: 'ce_performance_25', personId: pMaya, workId: wMargem, winner: true, order: 0 },
         { id: 'nom_s6', awardId: awardScreen, editionId: edS26, categoryEditionId: 'ce_actress_26', personId: pFernanda, workId: wAinda, winner: true, order: 0 },
-        { id: 'nom_s7', awardId: awardScreen, editionId: edS26, categoryEditionId: 'ce_actor_26', personId: pRavi, workId: wMargem, winner: true, order: 0 }
+        { id: 'nom_s7', awardId: awardScreen, editionId: edS26, categoryEditionId: 'ce_actor_26', personId: pRavi, workId: null, winner: true, order: 0 }
       ],
       preferences: { theme: 'dark' }
     };
@@ -730,12 +731,12 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     return true;
   }
   function eligibilityRuleLabel(rule, awardId) {
-    if (!rule || !rule.mode || rule.mode === 'unrestricted') return 'Sem restrição · todas as edições';
-    if (rule.mode === 'recurring') return 'Recorrente · todas as edições';
+    if (!rule || !rule.mode) return 'Todas as edições · padrão';
+    if (rule.mode === 'unrestricted' || rule.mode === 'recurring') return 'Todas as edições · incluindo futuras';
     const ids = Array.isArray(rule.editionIds) ? rule.editionIds : (rule.editionId ? [rule.editionId] : []);
     const labels = ids.map(id => editionLabel(id));
-    if (rule.mode === 'single') return labels.length ? `Edição única · ${labels[0]}` : 'Edição única · edição não selecionada';
-    return labels.length ? `Personalizada · ${labels.join(', ')}` : 'Personalizada · nenhuma edição selecionada';
+    if (rule.mode === 'single') return labels.length ? `Somente ${labels[0]}` : 'Edição única · selecione uma edição';
+    return labels.length ? `Somente ${labels.join(', ')}` : 'Edições selecionadas · nenhuma edição marcada';
   }
   function nominationEligibilityConflicts(nomination, personId = nomination.personId, workId = nomination.workId) {
     const conflicts = [];
@@ -857,11 +858,11 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   }
   function imagePickerMarkup(image = null) {
     setPendingImage(image);
-    return `<div class="image-picker" id="imagePicker" tabindex="0" data-image-paste-zone aria-label="Campo de imagem. Clique nesta área e cole uma imagem com Ctrl+V ou Cmd+V, arraste um arquivo ou escolha uma imagem.">
+    return `<div class="image-picker" id="imagePicker" aria-label="Imagem do cadastro. Cole a imagem no campo de texto abaixo.">
       <div class="image-preview" id="imagePreview">＋</div>
-      <div class="image-picker-copy"><b>Imagem de capa / identidade</b><small>Cole com Ctrl+V ou Cmd+V, arraste uma imagem ou selecione um arquivo. PNG, JPG ou WEBP · até 8 MB.</small>
-        <div class="image-picker-buttons"><button type="button" class="btn small primary" data-action="paste-image-clipboard">Colar imagem</button><button type="button" class="btn small" data-action="pick-image">Escolher arquivo</button><button type="button" class="btn small ghost" data-action="copy-image-clipboard" ${pendingImage?'':'disabled'}>Copiar imagem</button><button type="button" class="btn small ghost" data-action="clear-image">Remover</button><button type="button" class="btn small ghost" data-action="resize-128" ${pendingImage?'':'disabled'}>128×128</button><input type="file" accept="image/*" class="image-file" hidden></div>
-        <small class="image-clipboard-note">Na origem, use <b>Copiar imagem</b> (não “Copiar endereço da imagem”). Depois, pressione <b>Ctrl+V / Cmd+V</b> diretamente neste formulário. Texto comum continua sendo colado normalmente.</small>
+      <div class="image-picker-copy"><b>Imagem de capa / identidade</b>
+        <input class="field image-paste-field" id="imagePasteInput" type="text" autocomplete="off" placeholder="Clique aqui e pressione Ctrl+V para colar a imagem" aria-label="Campo para colar imagem da área de transferência">
+        <div class="image-picker-buttons"><button type="button" class="btn small" data-action="pick-image">Escolher arquivo</button><button type="button" class="btn small ghost" data-action="copy-image-clipboard" ${pendingImage?'':'disabled'}>Copiar imagem</button><button type="button" class="btn small ghost" data-action="clear-image">Remover</button><button type="button" class="btn small ghost" data-action="resize-128" ${pendingImage?'':'disabled'}>128×128</button><input type="file" accept="image/*" class="image-file" hidden></div>
       </div>
     </div>
     <details class="image-url-row"><summary>Usar endereço (URL) da imagem</summary><div style="display:flex;gap:6px;margin-top:8px"><input class="field" id="imageUrlInput" type="url" placeholder="URL direta da imagem..." /><button type="button" class="btn small" data-action="load-image-url">Usar URL</button></div></details>`;
@@ -988,7 +989,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   }
   function renderEntityCard(entity) {
     const isPerson = entity.kind === 'person';
-    return `<article class="entity-card" data-action="open-entity" data-id="${entity.id}" role="button" tabindex="0"><div class="entity-image"><div class="entity-reorder"><button title="Mover para cima" data-action="reorder-entity" data-id="${entity.id}" data-direction="-1">↑</button><button title="Mover para baixo" data-action="reorder-entity" data-id="${entity.id}" data-direction="1">↓</button></div>${imageTag(entity.image,entity.name,isPerson?'♙':'▧')}</div><div class="entity-info"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))}</small><span class="entity-tag">${isPerson?'PESSOA':'OBRA / PRODUÇÃO'}</span></div></article>`;
+    const eligibilityAwardId = route.page === 'award' ? (currentAward()?.id || '') : '';
+    return `<article class="entity-card" data-action="open-entity" data-id="${entity.id}" role="button" tabindex="0"><div class="entity-image"><div class="entity-reorder"><button title="Mover para cima" data-action="reorder-entity" data-id="${entity.id}" data-direction="-1">↑</button><button title="Mover para baixo" data-action="reorder-entity" data-id="${entity.id}" data-direction="1">↓</button></div>${imageTag(entity.image,entity.name,isPerson?'♙':'▧')}</div><div class="entity-info"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))}</small><div class="inline-controls" style="justify-content:space-between;align-items:center;margin-top:6px"><span class="entity-tag">${isPerson?'PESSOA':'OBRA / PRODUÇÃO'}</span><button type="button" class="btn small" data-action="manage-eligibility" data-id="${entity.id}" data-award-id="${eligibilityAwardId}" title="Definir em quais edições esta entidade pode concorrer">Elegibilidade</button></div></div></article>`;
   }
 
   function renderHistoryTab(award) {
@@ -1462,8 +1464,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const selectedIds = Array.isArray(rule?.editionIds) ? rule.editionIds : (rule?.editionId ? [rule.editionId] : []);
     const singleId = selectedIds[0] || editions[0]?.id || '';
     return `<div id="eligibilityEditionControls">
-      <div class="eligibility-mode-panel" id="eligibilitySinglePanel" hidden><label class="field-label">Única edição permitida *</label><select class="select" name="singleEditionId">${editions.map(e=>`<option value="${e.id}" ${e.id===singleId?'selected':''}>${esc(e.name||e.year)}</option>`).join('')}</select></div>
-      <div class="eligibility-mode-panel" id="eligibilityCustomPanel" hidden><label class="field-label">Edições permitidas *</label><div class="eligibility-edition-list">${editions.map(e=>`<label><input type="checkbox" name="eligibleEditionIds" value="${e.id}" ${selectedIds.includes(e.id)?'checked':''}> ${esc(e.name||e.year)}</label>`).join('')}</div></div>
+      <div class="eligibility-mode-panel" id="eligibilitySinglePanel" hidden><label class="field-label">Edição permitida *</label><select class="select" name="singleEditionId"><option value="">Selecione a edição</option>${editions.map(e=>`<option value="${e.id}" ${e.id===singleId && selectedIds.length?'selected':''}>${esc(e.name||e.year)}</option>`).join('')}</select><p class="hint">A entidade só poderá ser indicada nesta edição. Nas outras, ficará bloqueada, salvo exceção confirmada.</p></div>
+      <div class="eligibility-mode-panel" id="eligibilityCustomPanel" hidden><label class="field-label">Marque as edições permitidas *</label><div class="eligibility-edition-list">${editions.map(e=>`<label><input type="checkbox" name="eligibleEditionIds" value="${e.id}" ${selectedIds.includes(e.id)?'checked':''}> ${esc(e.name||e.year)}</label>`).join('')}</div><p class="hint">Somente as edições marcadas permitirão novas indicações.</p></div>
       ${editions.length?'':'<p class="hint">Esta premiação ainda não possui edições. Crie uma edição antes de definir uma regra limitada.</p>'}
     </div>`;
   }
@@ -1473,7 +1475,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     if(single) single.hidden=mode!=='single';
     if(custom) custom.hidden=mode!=='custom';
     const hint=$('#eligibilityModeHint');
-    if(hint) hint.textContent=({unrestricted:'A entidade poderá ser indicada em qualquer edição desta premiação.',recurring:'A entidade poderá concorrer em todas as edições, inclusive nas futuras.',single:'A entidade só poderá concorrer na edição escolhida.',custom:'A entidade só poderá concorrer nas edições marcadas abaixo.'})[mode] || '';
+    if(hint) hint.textContent=({unrestricted:'Pode ser indicada em todas as edições desta premiação, inclusive nas futuras.',recurring:'Pode ser indicada em todas as edições desta premiação, inclusive nas futuras.',single:'Só pode ser indicada na edição selecionada. O cadastro continua no catálogo.',custom:'Só pode ser indicada nas edições que você marcar. O cadastro continua no catálogo.'})[mode] || '';
   }
   function refreshEligibilityEditionControls(awardId) {
     const target=$('#eligibilityEditionControls');
@@ -1487,7 +1489,8 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const chosenAwardId=awardId || (availableAwards.some(a=>a.id===currentAward()?.id)?currentAward().id:availableAwards.find(a=>linkedAwardIds.has(a.id))?.id) || availableAwards[0]?.id;
     const existing=entityEligibilityRule(entity.id,chosenAwardId);
     const awardOptions=availableAwards.map(a=>`<option value="${a.id}" ${a.id===chosenAwardId?'selected':''}>${esc(a.name)}${linkedAwardIds.has(a.id)?' · vinculada':''}</option>`).join('');
-    showModal({title:'Elegibilidade da entidade',eyebrow:'REGRA POR PREMIAÇÃO',form:'eligibility',submit:'Salvar regra',wide:true,body:`<div class="form-grid"><div class="full"><div class="eligibility-card"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))} · O cadastro e os relacionamentos do catálogo não serão alterados por esta regra.</small></div></div><div class="full"><label class="field-label">Premiação *</label><select class="select" name="awardId" id="eligibilityAwardSelect" required>${awardOptions}</select></div><div class="full"><label class="field-label">Como esta entidade pode concorrer?</label><select class="select" name="mode" id="eligibilityMode"><option value="unrestricted" ${(existing?.mode||'unrestricted')==='unrestricted'?'selected':''}>Sem restrição — qualquer edição</option><option value="recurring" ${existing?.mode==='recurring'?'selected':''}>Recorrente — todas as edições</option><option value="single" ${existing?.mode==='single'?'selected':''}>Edição única — somente uma edição</option><option value="custom" ${existing?.mode==='custom'?'selected':''}>Personalizada — escolher edições</option></select><div class="hint" id="eligibilityModeHint"></div></div><div class="full">${eligibilityEditionControlsMarkup(chosenAwardId,existing)}</div><div class="full"><div class="hint"><b>Importante:</b> a regra vale somente para esta premiação. A mesma pessoa, programa, álbum ou filme pode ter outra regra em outra premiação. Indicações já registradas nunca serão apagadas; se ficarem fora da nova regra, serão preservadas como histórico.</div></div></div>`});
+    const initialMode=existing?.mode==='single'||existing?.mode==='custom'?existing.mode:'recurring';
+    showModal({title:'Em quais edições pode concorrer?',eyebrow:'ELEGIBILIDADE · REGRA POR PREMIAÇÃO',form:'eligibility',submit:'Salvar regra',wide:true,body:`<div class="form-grid"><div class="full"><div class="eligibility-card"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))} · Esta configuração controla somente as indicações desta entidade nesta premiação. Não altera o catálogo, a discografia, temporadas, relacionamentos ou o histórico já registrado.</small></div></div><div class="full"><label class="field-label">1. Escolha a premiação *</label><select class="select" name="awardId" id="eligibilityAwardSelect" required>${awardOptions}</select></div><div class="full"><label class="field-label">2. Em quantas edições ela pode concorrer?</label><select class="select" name="mode" id="eligibilityMode"><option value="recurring" ${initialMode==='recurring'?'selected':''}>Todas as edições (incluindo futuras)</option><option value="single" ${initialMode==='single'?'selected':''}>Somente uma edição</option><option value="custom" ${initialMode==='custom'?'selected':''}>Somente edições selecionadas</option></select><div class="hint" id="eligibilityModeHint"></div></div><div class="full">${eligibilityEditionControlsMarkup(chosenAwardId,existing)}</div><div class="full"><div class="hint"><b>Exemplo:</b> uma pessoa ou programa pode ficar em “Todas as edições”; um álbum, filme ou temporada pode ficar em “Somente uma edição”. Isso não é automático pelo tipo: você decide para cada premiação. Se uma indicação contrariar a regra, o Premium avisará antes de aceitar uma exceção.</div></div></div>`});
     $('#dialogForm').dataset.entityId=entity.id;
     syncEligibilityModePanels();
   }
@@ -1496,11 +1499,11 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const entities = awardEntities(award.id);
     const people = entities.filter(e=>e.kind==='person');
     const works = entities.filter(e=>e.kind==='work');
-    const optionLabel = e => `${e.name} · ${e.subtype|| (e.kind==='person'?'Pessoa':'Obra')}${entityAllowedByEligibility(e.id,award.id,ce.editionId)?'':' · ⚠ fora da regra'}`;
+    const optionLabel = e => `${e.name} · ${e.subtype|| (e.kind==='person'?'Pessoa':'Obra')}${entityAllowedByEligibility(e.id,award.id,ce.editionId)?'':' · ⚠ não elegível nesta edição'}`;
     const personOpts = people.map(e=>`<option value="${e.id}" ${nomination?.personId===e.id || (!nomination && prefillEntityId===e.id)?'selected':''}>${esc(optionLabel(e))}</option>`).join('');
     const workOpts = works.map(e=>`<option value="${e.id}" ${nomination?.workId===e.id || (!nomination && prefillEntityId===e.id)?'selected':''}>${esc(optionLabel(e))}</option>`).join('');
     const category = categoryByEditionId(ce.id);
-    showModal({ title: nomination?'Editar indicação':'Adicionar indicado', eyebrow:`${esc(ce.displayName || category?.name || 'CATEGORIA')}`, form:'nomination', submit:nomination?'Salvar indicação':'Adicionar indicado', body:`<div class="form-grid"><div class="full"><label class="field-label">Pessoa / artista / criador</label><select class="select" name="personId"><option value="">Nenhuma pessoa</option>${personOpts}</select></div><div class="full"><label class="field-label">Obra / produção</label><select class="select" name="workId"><option value="">Nenhuma obra</option>${workOpts}</select></div><div class="full"><label style="display:flex;align-items:center;gap:9px;color:var(--muted);font-size:10px"><input type="checkbox" name="winner" ${nomination?.winner?'checked':''}> Marcar como vencedor</label></div><div class="full"><div class="quick-create-row"><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="person">＋ Cadastrar artista / pessoa</button><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="work">＋ Cadastrar álbum / produção</button></div><div class="hint">Você pode indicar somente uma pessoa, somente uma obra ou combinar as duas. A regra de elegibilidade é conferida ao salvar. Opções marcadas com ⚠ estão fora da regra configurada; o sistema pedirá confirmação caso queira abrir uma exceção.</div></div></div>` });
+    showModal({ title: nomination?'Editar indicação':'Adicionar indicado', eyebrow:`${esc(ce.displayName || category?.name || 'CATEGORIA')} · ${esc(editionLabel(ce.editionId))}`, form:'nomination', submit:nomination?'Salvar indicação':'Adicionar indicado', body:`<div class="form-grid"><div class="full"><label class="field-label">Pessoa / artista / criador</label><select class="select" name="personId"><option value="">Nenhuma pessoa</option>${personOpts}</select></div><div class="full"><label class="field-label">Obra / produção</label><select class="select" name="workId"><option value="">Nenhuma obra</option>${workOpts}</select></div><div class="full"><label style="display:flex;align-items:center;gap:9px;color:var(--muted);font-size:10px"><input type="checkbox" name="winner" ${nomination?.winner?'checked':''}> Marcar como vencedor</label></div><div class="full"><div class="quick-create-row"><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="person">＋ Cadastrar artista / pessoa</button><button type="button" class="btn small" data-action="create-entity-from-nomination" data-kind="work">＋ Cadastrar álbum / produção</button></div><div class="hint"><b>Atenção à elegibilidade:</b> a indicação é sempre desta edição (${esc(editionLabel(ce.editionId))}). Cada pessoa e obra pode ter uma regra diferente nesta premiação. Sem regra salva, a entidade pode concorrer em todas as edições. Para configurar, abra o perfil da pessoa/obra no catálogo e use “Em quais edições pode concorrer?”. Opções marcadas com ⚠ não são elegíveis nesta edição. Ao combinar pessoa + obra, as duas entidades precisam estar elegíveis; para abrir uma exceção, o Premium pedirá confirmação.</div></div></div>` });
     $('#dialogForm').dataset.id = nomination?.id || '';
     $('#dialogForm').dataset.categoryEditionId = ce.id;
   }
@@ -1538,7 +1541,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const relationMarkup = `<div class="profile-section"><div class="section-head"><h3>Relacionamentos do catálogo</h3><button class="btn small" data-action="add-relation" data-id="${entity.id}">＋ Relacionar</button></div><p class="hint">Conecte pessoas, obras, programas, temporadas, franquias e outras entidades entre si.</p>${linked.length ? linked.map(r=>`<div class="relation-row"><span><b>${esc(r.other.name)}</b> <small>· ${esc(r.role||'Relacionado')}</small></span><div><button class="tiny-action" title="Editar relacionamento" data-action="edit-relation" data-id="${r.id}" data-parent-id="${entity.id}">✎</button><button class="tiny-action" title="Remover relacionamento" data-action="delete-relation" data-id="${r.id}" data-parent-id="${entity.id}">×</button></div></div>`).join('') : `<div class="category-empty">Nenhum relacionamento cadastrado.</div>`}</div>`;
     const entityAwardIds=new Set([...state.entityAwards.filter(l=>l.entityId===entity.id).map(l=>l.awardId),...state.nominations.filter(n=>n.personId===entity.id||n.workId===entity.id).map(n=>n.awardId),...state.entityEligibility.filter(r=>r.entityId===entity.id).map(r=>r.awardId)]);
     const awardsForEligibility=award ? [award] : state.awards.filter(a=>entityAwardIds.has(a.id));
-    const eligibilityMarkup=`<div class="profile-section"><div class="section-head"><h3>Elegibilidade por premiação</h3><button class="btn small" data-action="manage-eligibility" data-id="${entity.id}">＋ Configurar</button></div>${awardsForEligibility.length?awardsForEligibility.map(a=>{const rule=entityEligibilityRule(entity.id,a.id);return `<div class="relation-row"><span><b>${esc(a.name)}</b><small>${esc(eligibilityRuleLabel(rule,a.id))}</small></span><button class="tiny-action" title="Configurar elegibilidade" data-action="manage-eligibility" data-id="${entity.id}" data-award-id="${a.id}">✎</button></div>`;}).join(''):'<div class="category-empty">Nenhuma premiação vinculada ainda. Configure uma regra para uma premiação para começar.</div>'}<div class="hint">Sem uma regra explícita, a entidade fica liberada para todas as edições. As regras são independentes em cada premiação e nunca removem o cadastro do catálogo.</div></div>`;
+    const eligibilityMarkup=`<div class="profile-section"><div class="section-head"><h3>Em quais edições pode concorrer?</h3><button class="btn small" data-action="manage-eligibility" data-id="${entity.id}" data-award-id="${award?.id||''}">＋ Definir regra</button></div><p class="hint">A regra é configurada por entidade e por premiação. Ela não é determinada automaticamente pelo tipo do cadastro: você pode deixar um programa recorrente e limitar uma temporada, por exemplo.</p>${awardsForEligibility.length?awardsForEligibility.map(a=>{const rule=entityEligibilityRule(entity.id,a.id);return `<div class="relation-row"><span><b>${esc(a.name)}</b><small>${esc(eligibilityRuleLabel(rule,a.id))}${!rule?' · nenhuma restrição configurada':''}</small></span><button class="tiny-action" title="Editar regra desta premiação" data-action="manage-eligibility" data-id="${entity.id}" data-award-id="${a.id}">✎</button></div>`;}).join(''):'<div class="category-empty">Nenhuma premiação vinculada ainda. Use “Definir regra” para escolher uma premiação.</div>'}<div class="hint"><b>Como interpretar:</b> “Todas as edições” permite novas indicações em qualquer edição. “Somente uma edição” e “Somente edições selecionadas” restringem apenas a participação; a entidade continua existindo no catálogo e no perfil de quem estiver relacionada a ela. Sem regra salva, o padrão também é permitir todas as edições.</div></div>`;
     const nominationMarkup = `<div class="profile-section"><h3>Histórico de indicações e vitórias</h3>${noms.length ? noms.map(n=>{const ce=byId(state.categoryEditions,n.categoryEditionId);const cat=ce?byId(state.categories,ce.categoryId):null;const a=byId(state.awards,n.awardId);const conflict=nominationEligibilityConflicts(n);return `<div class="relation-row"><span><b>${esc(cat?.name||'Categoria')}</b><small> · ${esc(a?.name||'Premiação')} · ${esc(editionLabel(n.editionId))}${conflict.length?' · ⚠ Fora da regra atual':''}</small></span><span style="color:${n.winner?'var(--accent)':'var(--muted)'}">${n.winner?'♛ Venceu':'Indicado'}</span></div>`;}).join('') : `<div class="category-empty">Ainda não há indicações registradas.</div>`}</div>`;
     showModal({ title:entity.name, eyebrow:entity.kind==='person'?'PERFIL · PESSOA':'PERFIL · OBRA', wide:true, noSubmit:true, body:`<div class="entity-profile-head">${image}<div><h2>${esc(entity.name)}</h2><p class="lead" style="font-size:10px;margin-top:5px">${esc(getEntitySubtitle(entity))}</p><div class="pill-row" style="margin-top:9px"><span class="pill accent">${entity.kind==='person'?'PESSOA':'OBRA'}</span>${awardNames.map(a=>`<span class="pill">${esc(a)}</span>`).join('')}</div></div></div><p class="lead" style="font-size:10px">${esc(entity.description||'Sem descrição cadastrada.')}</p><div class="inline-controls" style="margin-top:14px"><button class="btn small" data-action="edit-entity" data-id="${entity.id}">Editar cadastro</button><button class="btn small danger" data-action="delete-entity" data-id="${entity.id}">Excluir registro</button>${award?`<button class="btn small" data-action="unlink-entity" data-id="${entity.id}">Desvincular da premiação</button>`:''}</div>${eligibilityMarkup}${relationMarkup}${nominationMarkup}${metadata}` });
   }
@@ -2032,6 +2035,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       case 'link-entity': openEntityLinkForm(currentAward().id); break;
       case 'create-entity-global': openEntityForm(null,null); break;
       case 'open-entity': openEntityProfile(byId(state.entities,id)); break;
+      case 'manage-eligibility': {const entity=byId(state.entities,id); if(entity) openEntityEligibilityForm(entity,target.dataset.awardId||null); break;}
       case 'edit-entity': {const entity=byId(state.entities,id); closeModal(); openEntityForm(entity, null); break;}
       case 'delete-entity': await deleteEntity(id); break;
       case 'add-relation': openRelationForm(byId(state.entities,id)); break;
@@ -2070,7 +2074,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       case 'pick-image': $('#imagePicker .image-file')?.click(); break;
       case 'paste-image-clipboard': try { await readImageFromClipboard(); } catch(error) { toast(error.message||'Não foi possível colar a imagem.','error'); } break;
       case 'copy-image-clipboard': try { await copyPendingImageToClipboard(); } catch(error) { toast(error.message||'Não foi possível copiar a imagem.','error'); } break;
-      case 'clear-image': setPendingImage(null); if($('#imageUrlInput'))$('#imageUrlInput').value=''; break;
+      case 'clear-image': setPendingImage(null); if($('#imageUrlInput'))$('#imageUrlInput').value=''; if($('#imagePasteInput'))$('#imagePasteInput').value=''; break;
       case 'load-image-url': {const input=$('#imageUrlInput');const url=input?.value.trim();if(!url) {toast('Cole uma URL primeiro.','error');break;} try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error();setPendingImage({type:'url',value:parsed.href});toast('URL da imagem adicionada.');}catch{toast('Informe uma URL HTTP ou HTTPS válida.','error');}break;}
       default: break;
     }
@@ -2096,7 +2100,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     if(target.dataset.action==='pick-image') $('#imagePicker .image-file')?.click();
     if(target.dataset.action==='paste-image-clipboard'){try{await readImageFromClipboard();}catch(error){toast(error.message||'Não foi possível colar a imagem.','error');}}
     if(target.dataset.action==='copy-image-clipboard'){try{await copyPendingImageToClipboard();}catch(error){toast(error.message||'Não foi possível copiar a imagem.','error');}}
-    if(target.dataset.action==='clear-image') setPendingImage(null);
+    if(target.dataset.action==='clear-image'){setPendingImage(null);if($('#imagePasteInput'))$('#imagePasteInput').value='';}
     if(target.dataset.action==='resize-128') await resizePendingImage128();
     if(target.dataset.action==='merge-entities') await mergeEntities(target.dataset.keep,target.dataset.merge);
     if(target.dataset.action==='load-image-url') {
@@ -2129,41 +2133,59 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   $('#modalBody').addEventListener('dragleave', event => {const picker=event.target.closest('.image-picker');if(picker&&!picker.contains(event.relatedTarget))picker.classList.remove('dragging');});
   $('#modalBody').addEventListener('drop', event => {const picker=event.target.closest('.image-picker');if(!picker)return;event.preventDefault();picker.classList.remove('dragging');const file=[...(event.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(!file)return;if(file.size>8*1024*1024){toast('A imagem ultrapassa o limite de 8 MB.','error');return;}setPendingImage({type:'blob',blob:file});});
   document.addEventListener('paste', async event => {
-    // A colagem funciona como em um campo de texto: basta usar Ctrl+V / Cmd+V
-    // com um formulário de imagem aberto. Texto comum não é interceptado.
-    const modal=$('#modalBackdrop:not(.hidden)');
-    const picker=modal?.querySelector('#imagePicker');
-    if(!modal || !picker) return;
-    if(document.activeElement && !modal.contains(document.activeElement) && document.activeElement!==document.body) return;
+    // A imagem é colada diretamente no campo de texto dedicado.
+    // Colagens de texto nos demais campos continuam com o comportamento nativo.
+    const pasteField = event.target?.closest?.('#imagePasteInput');
+    if (!pasteField) return;
+    const modal = $('#modalBackdrop:not(.hidden)');
+    if (!modal || !modal.contains(pasteField)) return;
 
-    let file=null;
-    const imageItem=[...(event.clipboardData?.items||[])].find(item=>item.type.startsWith('image/'));
-    if(imageItem) file=imageItem.getAsFile();
+    const clipboard = event.clipboardData;
+    let file = [...(clipboard?.items || [])]
+      .filter(item => item.type?.startsWith('image/'))
+      .map(item => item.getAsFile?.())
+      .find(Boolean);
+    if (!file) file = [...(clipboard?.files || [])].find(item => item.type?.startsWith('image/')) || null;
 
-    // Alguns aplicativos copiam imagens como HTML com uma imagem incorporada
-    // em data URI, em vez de disponibilizar um item image/* diretamente.
-    if(!file) {
-      const html=event.clipboardData?.getData('text/html')||'';
-      if(html && /<img\b/i.test(html)) {
+    // Alguns navegadores colocam a imagem copiada como HTML com uma tag img.
+    // Aceita tanto imagem incorporada em data URI quanto a origem da própria img.
+    if (!file) {
+      const html = clipboard?.getData('text/html') || '';
+      if (html && /<img\b/i.test(html)) {
         try {
-          const parsed=new DOMParser().parseFromString(html,'text/html');
-          const src=parsed.querySelector('img')?.getAttribute('src')||'';
-          if(/^data:image\//i.test(src)) {
-            const response=await fetch(src);
-            if(response.ok) file=await response.blob();
+          const parsed = new DOMParser().parseFromString(html, 'text/html');
+          const src = parsed.querySelector('img')?.getAttribute('src') || '';
+          if (/^data:image\//i.test(src)) {
+            const response = await fetch(src);
+            if (response.ok) file = await response.blob();
+          } else if (/^https?:\/\//i.test(src)) {
+            // Busca o conteúdo binário da imagem; não salva a URL como imagem.
+            const response = await fetch(src, { mode: 'cors' });
+            if (response.ok) {
+              const blob = await response.blob();
+              if (blob.type?.startsWith('image/')) file = blob;
+            }
+            if (!file) {
+              event.preventDefault();
+              pasteField.value = '';
+              toast('O navegador copiou apenas a referência da imagem. Copie a própria imagem e cole novamente.', 'error');
+              return;
+            }
           }
-        } catch(error) { /* formatos HTML não compatíveis seguem como colagem normal */ }
+        } catch (error) { /* Se o formato não for reconhecido, mantém a colagem normal. */ }
       }
     }
-    if(!file || !file.type?.startsWith('image/')) return;
+
+    if (!file || !file.type?.startsWith('image/')) return;
     event.preventDefault();
-    if(file.size>8*1024*1024){toast('A imagem colada ultrapassa o limite de 8 MB.','error');return;}
-    setPendingImage({type:'blob',blob:file});
-    toast('Imagem colada diretamente no campo de imagem.');
-  });
-  $('#modalBody').addEventListener('pointerdown', event => {
-    const picker=event.target.closest('.image-picker');
-    if(picker && !event.target.closest('button,input')) picker.focus();
+    if (file.size > 8 * 1024 * 1024) {
+      pasteField.value = '';
+      toast('A imagem ultrapassa o limite de 8 MB.', 'error');
+      return;
+    }
+    setPendingImage({ type: 'blob', blob: file });
+    pasteField.value = 'Imagem colada';
+    toast('Imagem adicionada.');
   });
   $('#modalBackdrop').addEventListener('click', event => {if(event.target.id==='modalBackdrop')closeModal();});
   $('#closeModal').addEventListener('click', closeModal);
