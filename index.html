@@ -265,6 +265,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
 .image-picker-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
 .image-picker-buttons .btn { font-size:8px; }
 .image-clipboard-note { display:block;color:var(--subtle);font-size:8px;line-height:1.5;margin-top:7px; }
+.image-picker:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .award-quick-actions { display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin:12px 0 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel-2); }
 .award-quick-actions strong { font-size:9px;letter-spacing:.08em;color:var(--muted);margin-right:3px; }
 .quick-action-btn { display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px;background:var(--panel);color:var(--text);font-size:9px;font-weight:700; }
@@ -856,11 +857,11 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   }
   function imagePickerMarkup(image = null) {
     setPendingImage(image);
-    return `<div class="image-picker" id="imagePicker" tabindex="0" aria-label="Campo de imagem. Cole uma imagem com Ctrl+V ou Cmd+V, arraste um arquivo ou escolha uma imagem.">
+    return `<div class="image-picker" id="imagePicker" tabindex="0" data-image-paste-zone aria-label="Campo de imagem. Clique nesta área e cole uma imagem com Ctrl+V ou Cmd+V, arraste um arquivo ou escolha uma imagem.">
       <div class="image-preview" id="imagePreview">＋</div>
       <div class="image-picker-copy"><b>Imagem de capa / identidade</b><small>Cole com Ctrl+V ou Cmd+V, arraste uma imagem ou selecione um arquivo. PNG, JPG ou WEBP · até 8 MB.</small>
         <div class="image-picker-buttons"><button type="button" class="btn small primary" data-action="paste-image-clipboard">Colar imagem</button><button type="button" class="btn small" data-action="pick-image">Escolher arquivo</button><button type="button" class="btn small ghost" data-action="copy-image-clipboard" ${pendingImage?'':'disabled'}>Copiar imagem</button><button type="button" class="btn small ghost" data-action="clear-image">Remover</button><button type="button" class="btn small ghost" data-action="resize-128" ${pendingImage?'':'disabled'}>128×128</button><input type="file" accept="image/*" class="image-file" hidden></div>
-        <small class="image-clipboard-note">Na página de origem, use <b>Copiar imagem</b> (não “Copiar endereço da imagem”) e depois cole aqui. Também é possível usar Ctrl+V / Cmd+V.</small>
+        <small class="image-clipboard-note">Na origem, use <b>Copiar imagem</b> (não “Copiar endereço da imagem”). Depois, pressione <b>Ctrl+V / Cmd+V</b> diretamente neste formulário. Texto comum continua sendo colado normalmente.</small>
       </div>
     </div>
     <details class="image-url-row"><summary>Usar endereço (URL) da imagem</summary><div style="display:flex;gap:6px;margin-top:8px"><input class="field" id="imageUrlInput" type="url" placeholder="URL direta da imagem..." /><button type="button" class="btn small" data-action="load-image-url">Usar URL</button></div></details>`;
@@ -2127,15 +2128,42 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   $('#modalBody').addEventListener('dragover', event => {const picker=event.target.closest('.image-picker');if(picker){event.preventDefault();picker.classList.add('dragging');}});
   $('#modalBody').addEventListener('dragleave', event => {const picker=event.target.closest('.image-picker');if(picker&&!picker.contains(event.relatedTarget))picker.classList.remove('dragging');});
   $('#modalBody').addEventListener('drop', event => {const picker=event.target.closest('.image-picker');if(!picker)return;event.preventDefault();picker.classList.remove('dragging');const file=[...(event.dataTransfer?.files||[])].find(f=>f.type.startsWith('image/'));if(!file)return;if(file.size>8*1024*1024){toast('A imagem ultrapassa o limite de 8 MB.','error');return;}setPendingImage({type:'blob',blob:file});});
-  document.addEventListener('paste', event => {
-    const picker=$('#modalBackdrop:not(.hidden) #imagePicker');
-    if(!picker || !picker.contains(document.activeElement)) return;
-    const item=[...(event.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));
-    if(!item)return;
-    const file=item.getAsFile();if(!file)return;
+  document.addEventListener('paste', async event => {
+    // A colagem funciona como em um campo de texto: basta usar Ctrl+V / Cmd+V
+    // com um formulário de imagem aberto. Texto comum não é interceptado.
+    const modal=$('#modalBackdrop:not(.hidden)');
+    const picker=modal?.querySelector('#imagePicker');
+    if(!modal || !picker) return;
+    if(document.activeElement && !modal.contains(document.activeElement) && document.activeElement!==document.body) return;
+
+    let file=null;
+    const imageItem=[...(event.clipboardData?.items||[])].find(item=>item.type.startsWith('image/'));
+    if(imageItem) file=imageItem.getAsFile();
+
+    // Alguns aplicativos copiam imagens como HTML com uma imagem incorporada
+    // em data URI, em vez de disponibilizar um item image/* diretamente.
+    if(!file) {
+      const html=event.clipboardData?.getData('text/html')||'';
+      if(html && /<img\b/i.test(html)) {
+        try {
+          const parsed=new DOMParser().parseFromString(html,'text/html');
+          const src=parsed.querySelector('img')?.getAttribute('src')||'';
+          if(/^data:image\//i.test(src)) {
+            const response=await fetch(src);
+            if(response.ok) file=await response.blob();
+          }
+        } catch(error) { /* formatos HTML não compatíveis seguem como colagem normal */ }
+      }
+    }
+    if(!file || !file.type?.startsWith('image/')) return;
     event.preventDefault();
     if(file.size>8*1024*1024){toast('A imagem colada ultrapassa o limite de 8 MB.','error');return;}
-    setPendingImage({type:'blob',blob:file});toast('Imagem colada da área de transferência.');
+    setPendingImage({type:'blob',blob:file});
+    toast('Imagem colada diretamente no campo de imagem.');
+  });
+  $('#modalBody').addEventListener('pointerdown', event => {
+    const picker=event.target.closest('.image-picker');
+    if(picker && !event.target.closest('button,input')) picker.focus();
   });
   $('#modalBackdrop').addEventListener('click', event => {if(event.target.id==='modalBackdrop')closeModal();});
   $('#closeModal').addEventListener('click', closeModal);
