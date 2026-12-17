@@ -291,6 +291,18 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
 .profile-section h3 { margin-bottom: 10px; }
 .relation-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 9px; }
 .relation-row small { color: var(--muted); }
+.relation-search-results{display:grid;gap:6px;max-height:260px;overflow:auto;margin-top:9px;padding-right:3px}
+.relation-search-option{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);cursor:pointer}
+.relation-search-option:hover{border-color:var(--line-strong);background:var(--panel-3)}
+.relation-search-option input{accent-color:var(--accent);width:15px;height:15px;flex:0 0 auto}
+.relation-search-option span{min-width:0;display:flex;flex-direction:column;gap:3px}
+.relation-search-option b{font-size:10px;font-weight:700}
+.relation-search-option small{font-size:9px;color:var(--muted)}
+.relation-selected-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.relation-selected-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 9px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:999px;background:var(--accent-soft);font-size:9px}
+.relation-selected-chip button{border:0;background:transparent;color:var(--muted);font-size:13px;padding:0;line-height:1}
+.relation-search-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px;color:var(--muted);font-size:9px}
+
 .toast-region { position: fixed; z-index: 100; right: 20px; bottom: 20px; display: flex; flex-direction: column; gap: 8px; }
 .toast { background: var(--panel-3); color: var(--text); border: 1px solid var(--line-strong); box-shadow: var(--shadow); border-radius: 9px; padding: 11px 14px; font-size: 10px; animation: toastIn .2s ease; }
 .toast.success { border-left: 3px solid var(--green); }
@@ -478,6 +490,9 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   let searchYear = 'all';
   let reportScope = 'global';
   let returnNominationCategoryId = null;
+  let relationSearchEntities = [];
+  let relationSelectedIds = new Set();
+  let relationSearchMulti = true;
   const objectUrlCache = new WeakMap();
 
   const seed = () => {
@@ -1601,18 +1616,57 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     showModal({ title:entity.name, eyebrow:entity.kind==='person'?'PERFIL · PESSOA':'PERFIL · OBRA', wide:true, noSubmit:true, body:`<div class="entity-profile-head">${image}<div><h2>${esc(entity.name)}</h2><p class="lead" style="font-size:10px;margin-top:5px">${esc(getEntitySubtitle(entity))}</p>${inheritedCover?'<span class="pill">Capa herdada do álbum</span>':''}<div class="pill-row" style="margin-top:9px"><span class="pill accent">${entity.kind==='person'?'PESSOA':'OBRA'}</span>${awardNames.map(a=>`<span class="pill">${esc(a)}</span>`).join('')}</div></div></div><p class="lead" style="font-size:10px">${esc(entity.description||'Sem descrição cadastrada.')}</p><div class="inline-controls" style="margin-top:14px"><button class="btn small" data-action="edit-entity" data-id="${entity.id}">Editar cadastro</button><button class="btn small danger" data-action="delete-entity" data-id="${entity.id}">Excluir registro</button>${award?`<button class="btn small" data-action="unlink-entity" data-id="${entity.id}">Desvincular da premiação</button>`:''}</div>${relationMarkup}${eligibilityMarkup}${nominationMarkup}${metadata}` });
   }
 
+  function renderRelationSearchResults(query = '') {
+    const results = $('#relationSearchResults');
+    const selected = $('#relationSelectedList');
+    const count = $('#relationSelectedCount');
+    if (!results || !selected || !count) return;
+    const q = normalizedName(query);
+    const matches = q.length < 2 ? [] : relationSearchEntities.filter(e => {
+      const haystack = normalizedName(`${e.name} ${e.subtype || ''} ${e.kind === 'person' ? 'pessoa' : 'obra produção'}`);
+      return haystack.includes(q);
+    }).slice(0, 60);
+    results.innerHTML = q.length < 2
+      ? `<div class="category-empty">Digite pelo menos duas letras para pesquisar no catálogo.</div>`
+      : matches.length ? matches.map(e => `<label class="relation-search-option"><input type="checkbox" data-relation-pick value="${e.id}" ${relationSelectedIds.has(e.id) ? 'checked' : ''}><span><b>${esc(e.name)}</b><small>${esc(getEntitySubtitle(e))} · ${e.kind === 'person' ? 'Pessoa' : 'Obra / produção'}</small></span></label>`).join('') : `<div class="category-empty">Nenhum resultado. Tente outro termo de pesquisa.</div>`;
+    const picked = relationSearchEntities.filter(e => relationSelectedIds.has(e.id));
+    selected.innerHTML = picked.length ? picked.map(e => `<span class="relation-selected-chip">${esc(e.name)} <button type="button" aria-label="Remover ${esc(e.name)}" data-remove-relation-pick="${e.id}">×</button></span>`).join('') : `<span class="hint">Nenhum registro selecionado.</span>`;
+    count.textContent = `${picked.length} selecionado(s)`;
+  }
+
   function openRelationForm(entity, relation = null, options = {}) {
-    const entities = sorted(state.entities).filter(e=>e.id!==entity.id && (!options.filterKind || e.kind===options.filterKind) && (!options.filter || options.filter(e)));
-    const endpoints=relation?relationEndpoints(relation):{fromId:entity.id,toId:''};
-    const isCurrentFrom=endpoints.fromId===entity.id;
-    const relatedId=relation?(isCurrentFrom?endpoints.toId:endpoints.fromId):'';
-    const direction=relation?(isCurrentFrom?'current-to-related':'related-to-current'):(options.direction||'current-to-related');
-    const currentRole=relation?(isCurrentFrom?(relation.role||'Relacionado'):(relation.inverseRole||'Relacionado')):(options.role||'Relacionado');
-    const otherRole=relation?(isCurrentFrom?(relation.inverseRole||'Relacionado'):(relation.role||'Relacionado')):(options.inverseRole||'Relacionado');
-    const choices=entities.map(e=>`<option value="${e.id}" ${e.id===relatedId?'selected':''}>${esc(e.name)} · ${esc(getEntitySubtitle(e))}</option>`).join('');
-    showModal({title:relation?'Editar relacionamento':(options.title||'Relacionar entidades'),eyebrow:'CATÁLOGO · RELACIONAMENTOS',form:'relation',submit:relation?'Salvar relacionamento':'Vincular',wide:true,body:`<div class="form-grid"><div class="full"><div class="eligibility-card"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))} · Registro de referência</small></div></div><div class="full"><label class="field-label">${esc(options.fieldLabel||'Selecionar entidade')}</label><select class="select" name="relatedEntityId" required ${entities.length?'':'disabled'}><option value="">${entities.length?'Selecione um registro':'Nenhuma entidade compatível cadastrada'}</option>${choices}</select>${!entities.length?`<div class="hint">${esc(options.emptyHint||'Cadastre primeiro a entidade que deseja vincular.')}</div>`:''}</div><div class="full"><label class="field-label">Direção do relacionamento</label><select class="select" name="direction"><option value="current-to-related" ${direction==='current-to-related'?'selected':''}>Este registro → relacionado</option><option value="related-to-current" ${direction==='related-to-current'?'selected':''}>Relacionado → este registro</option></select></div><div><label class="field-label">Relação vista neste perfil</label><input class="field" name="role" required maxlength="80" value="${esc(currentRole)}" placeholder="Ex.: Artista principal, Elenco, Faixa"></div><div><label class="field-label">Relação inversa no outro perfil</label><input class="field" name="inverseRole" maxlength="80" value="${esc(otherRole)}" placeholder="Ex.: Discografia, Atua em, Parte do álbum"></div></div><p class="hint">Um mesmo álbum ou produção pode ter várias pessoas vinculadas. Os relacionamentos são independentes das indicações e podem ser reutilizados em diferentes edições e premiações.</p>`});
-    $('#dialogForm').dataset.id=relation?.id||'';
-    $('#dialogForm').dataset.parentId=entity.id;
+    relationSearchEntities = sorted(state.entities).filter(e => e.id !== entity.id && (!options.filterKind || e.kind === options.filterKind) && (!options.filter || options.filter(e)));
+    const endpoints = relation ? relationEndpoints(relation) : { fromId: entity.id, toId: '' };
+    const isCurrentFrom = endpoints.fromId === entity.id;
+    const relatedId = relation ? (isCurrentFrom ? endpoints.toId : endpoints.fromId) : '';
+    const direction = relation ? (isCurrentFrom ? 'current-to-related' : 'related-to-current') : (options.direction || 'current-to-related');
+    const currentRole = relation ? (isCurrentFrom ? (relation.role || 'Relacionado') : (relation.inverseRole || 'Relacionado')) : (options.role || 'Relacionado');
+    const otherRole = relation ? (isCurrentFrom ? (relation.inverseRole || 'Relacionado') : (relation.role || 'Relacionado')) : (options.inverseRole || 'Relacionado');
+    relationSelectedIds = new Set(relation && relatedId ? [relatedId] : []);
+    relationSearchMulti = !relation;
+    showModal({
+      title: relation ? 'Editar relacionamento' : (options.title || 'Relacionar entidades'),
+      eyebrow: 'CATÁLOGO · RELACIONAMENTOS',
+      form: 'relation', submit: relation ? 'Salvar relacionamento' : 'Vincular selecionados', wide: true,
+      body: `<div class="form-grid">
+        <div class="full"><div class="eligibility-card"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))} · Registro de referência</small></div></div>
+        <div class="full">
+          <label class="field-label" for="relationSearchInput">${esc(options.fieldLabel || 'Pesquisar pessoas ou obras existentes')}</label>
+          <input class="field" id="relationSearchInput" type="search" autocomplete="off" placeholder="Digite o nome para pesquisar..." ${relationSearchEntities.length ? '' : 'disabled'}>
+          <div class="relation-search-meta"><span id="relationSelectedCount">0 selecionado(s)</span><span>${relationSearchMulti ? 'Você pode marcar vários resultados' : 'Selecione o registro para editar o vínculo'}</span></div>
+          <div class="relation-search-results" id="relationSearchResults"></div>
+          <div class="relation-selected-list" id="relationSelectedList"></div>
+          ${!relationSearchEntities.length ? `<div class="hint">${esc(options.emptyHint || 'Não há registros compatíveis no catálogo. Cadastre primeiro a entidade que deseja vincular.')}</div>` : ''}
+        </div>
+        <div class="full"><label class="field-label">Direção do relacionamento</label><select class="select" name="direction"><option value="current-to-related" ${direction === 'current-to-related' ? 'selected' : ''}>Este registro → relacionado</option><option value="related-to-current" ${direction === 'related-to-current' ? 'selected' : ''}>Relacionado → este registro</option></select></div>
+        <div><label class="field-label">Relação vista neste perfil</label><input class="field" name="role" required maxlength="80" value="${esc(currentRole)}" placeholder="Ex.: Artista principal, Elenco, Faixa"></div>
+        <div><label class="field-label">Relação inversa no outro perfil</label><input class="field" name="inverseRole" maxlength="80" value="${esc(otherRole)}" placeholder="Ex.: Discografia, Atua em, Parte do álbum"></div>
+      </div><p class="hint">Pesquise pelo nome e marque todos os registros que deseja vincular. Você pode associar várias pessoas, faixas ou produções de uma só vez. Relacionamentos já existentes serão ignorados, sem criar duplicatas.</p>`
+    });
+    $('#dialogForm').dataset.id = relation?.id || '';
+    $('#dialogForm').dataset.parentId = entity.id;
+    renderRelationSearchResults('');
+    $('#relationSearchInput')?.focus();
   }
 
 
@@ -1849,23 +1903,49 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       } else if (formType === 'csv-import') {
         await processCSVImport(form); return;
       } else if (formType === 'relation') {
-        const parentId=form.dataset.parentId,relatedId=value('relatedEntityId');
-        const parent=byId(state.entities,parentId),related=byId(state.entities,relatedId);
-        if(!parent||!related||parent.id===related.id)throw new Error('Selecione outra entidade válida para relacionar.');
-        const currentToRelated=value('direction')!=='related-to-current';
-        const fromEntityId=currentToRelated?parent.id:related.id;
-        const toEntityId=currentToRelated?related.id:parent.id;
-        const currentRole=value('role')||'Relacionado',otherRole=value('inverseRole')||'Relacionado';
-        const storedRole=currentToRelated?currentRole:otherRole;
-        const storedInverseRole=currentToRelated?otherRole:currentRole;
-        if(state.entityRelations.some(r=>{if(r.id===editingId)return false;const endpoints=relationEndpoints(r);return endpoints.fromId===fromEntityId&&endpoints.toId===toEntityId&&normalizedName(r.role)===normalizedName(storedRole)&&normalizedName(r.inverseRole)===normalizedName(storedInverseRole);}))throw new Error('Este relacionamento já existe.');
-        const record=editingId?byId(state.entityRelations,editingId):{id:uid('relation')};
-        if(!record)throw new Error('Relacionamento não encontrado.');
-        Object.assign(record,{fromEntityId,toEntityId,role:storedRole,inverseRole:storedInverseRole});
-        if(!editingId)state.entityRelations.push(record);
-        const awardId=route.page==='award'?currentAward()?.id:null;
-        if(awardId)[parent,related].forEach(e=>{if(!state.entityAwards.some(l=>l.awardId===awardId&&l.entityId===e.id))state.entityAwards.push({id:uid('entityAward'),awardId,entityId:e.id});});
-        await saveState();closeModal();const entity=byId(state.entities,parentId);toast(editingId?'Relacionamento atualizado.':'Relacionamento criado.');if(entity)openEntityProfile(entity);
+        const parentId = form.dataset.parentId;
+        const parent = byId(state.entities, parentId);
+        const relatedIds = [...relationSelectedIds];
+        if (!parent) throw new Error('Registro de referência não encontrado.');
+        if (!relatedIds.length) throw new Error('Pesquise e selecione pelo menos um registro para vincular.');
+        if (relatedIds.includes(parent.id)) throw new Error('Um registro não pode ser relacionado a ele mesmo.');
+        const currentToRelated = value('direction') !== 'related-to-current';
+        const currentRole = value('role') || 'Relacionado';
+        const otherRole = value('inverseRole') || 'Relacionado';
+        const storedRole = currentToRelated ? currentRole : otherRole;
+        const storedInverseRole = currentToRelated ? otherRole : currentRole;
+        const editingId = form.dataset.id || '';
+        let created = 0, skipped = 0;
+        for (const relatedId of relatedIds) {
+          const related = byId(state.entities, relatedId);
+          if (!related || related.id === parent.id) { skipped++; continue; }
+          const fromEntityId = currentToRelated ? parent.id : related.id;
+          const toEntityId = currentToRelated ? related.id : parent.id;
+          const duplicate = state.entityRelations.some(r => {
+            if (editingId && r.id === editingId) return false;
+            const ep = relationEndpoints(r);
+            return ep.fromId === fromEntityId && ep.toId === toEntityId && normalizedName(r.role) === normalizedName(storedRole) && normalizedName(r.inverseRole) === normalizedName(storedInverseRole);
+          });
+          if (duplicate) { skipped++; continue; }
+          if (editingId) {
+            const record = byId(state.entityRelations, editingId);
+            if (!record) throw new Error('Relacionamento não encontrado.');
+            Object.assign(record, { fromEntityId, toEntityId, role: storedRole, inverseRole: storedInverseRole });
+          } else {
+            state.entityRelations.push({ id: uid('relation'), fromEntityId, toEntityId, role: storedRole, inverseRole: storedInverseRole });
+            created++;
+          }
+          const awardId = route.page === 'award' ? currentAward()?.id : null;
+          if (awardId) [parent, related].forEach(e => {
+            if (!state.entityAwards.some(l => l.awardId === awardId && l.entityId === e.id)) state.entityAwards.push({ id: uid('entityAward'), awardId, entityId: e.id });
+          });
+        }
+        if (editingId && created === 0 && skipped === 0) created = 1;
+        await saveState();
+        closeModal();
+        const entity = byId(state.entities, parentId);
+        toast(editingId ? 'Relacionamento atualizado.' : `${created} vínculo(s) criado(s)${skipped ? ` · ${skipped} duplicado(s)/inválido(s) ignorado(s)` : ''}.`);
+        if (entity) openEntityProfile(entity);
       }
     } catch (error) { toast(error.message || 'Não foi possível concluir a operação.', 'error'); }
   }
@@ -2173,6 +2253,12 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   });
   $('#appContent').addEventListener('input',event=>{if(event.target.id==='advancedSearchInput'){globalQuery=event.target.value;$('#globalSearch').value=globalQuery;const pos=event.target.selectionStart;render();const input=$('#advancedSearchInput');input?.focus();input?.setSelectionRange(pos,pos);}});
   $('#modalBody').addEventListener('click', async event => {
+    const removeRelationPick = event.target.closest('[data-remove-relation-pick]');
+    if (removeRelationPick) {
+      relationSelectedIds.delete(removeRelationPick.dataset.removeRelationPick);
+      renderRelationSearchResults($('#relationSearchInput')?.value || '');
+      return;
+    }
     const target=event.target.closest('[data-action]'); if(!target)return;
     if(target.dataset.action==='pick-image') $('#imagePicker .image-file')?.click();
     if(target.dataset.action==='paste-image-clipboard'){try{await readImageFromClipboard();}catch(error){toast(error.message||'Não foi possível colar a imagem.','error');}}
@@ -2203,7 +2289,19 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       if(relation && confirm('Mover este vínculo para a lixeira?')){const parent=byId(state.entities,target.dataset.parentId);addToTrash('relation',relation.role||'Vínculo',{entityRelations:[relation]});state.entityRelations=state.entityRelations.filter(r=>r.id!==relation.id);await saveState();closeModal();if(parent)openEntityProfile(parent);toast('Vínculo removido.');}
     }
   });
+  $('#modalBody').addEventListener('input', event => {
+    if (event.target.id === 'relationSearchInput') renderRelationSearchResults(event.target.value);
+  });
+  $('#modalBody').addEventListener('keydown', event => {
+    if (event.target.id === 'relationSearchInput' && event.key === 'Enter') event.preventDefault();
+  });
   $('#modalBody').addEventListener('change', event => {
+    if (event.target.matches('[data-relation-pick]')) {
+      const id = event.target.value;
+      if (event.target.checked) relationSelectedIds.add(id);
+      else relationSelectedIds.delete(id);
+      renderRelationSearchResults($('#relationSearchInput')?.value || '');
+    }
     if(event.target.id==='eligibilityMode') syncEligibilityModePanels();
     if(event.target.id==='eligibilityAwardSelect') refreshEligibilityEditionControls(event.target.value);
     if(event.target.matches('.image-file')) {
