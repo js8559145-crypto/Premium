@@ -1225,14 +1225,24 @@ input, textarea, select { min-width:0; }
   function renderCategoryCard(ce, index, edition) {
     const category = byId(state.categories, ce.categoryId);
     if (!category) return '';
-    const nominations = sorted(state.nominations.filter(n => n.categoryEditionId === ce.id));
+    const nominations = state.nominations
+      .filter(n => n.categoryEditionId === ce.id)
+      .sort(compareNominationsForDisplay);
     return `<article class="category-card"><div class="category-card-head"><div class="category-name-wrap"><span class="category-index">${String(index+1).padStart(2,'0')}</span><h4>${esc(ce.displayName || category.name)}</h4>${ce.active?'':'<span class="pill">ENCERRADA</span>'}<span class="category-count">${nominations.length} ${nominations.length===1?'indicado':'indicados'}</span>${(ce.minNominees||ce.maxNominees||ce.maxWinners||ce.eligibility)?`<span class="pill rule-pill">${ce.maxNominees?`máx. ${ce.maxNominees}`:ce.minNominees?`mín. ${ce.minNominees}`:'regras'}</span>`:''}${ce.minNominees>nominations.length?`<span class="pill warning-pill">faltam ${ce.minNominees-nominations.length} para o mínimo</span>`:''}</div><div class="inline-controls">${ce.active?`<div class="card-reorder"><button title="Mover categoria para cima" data-action="reorder-category" data-id="${ce.id}" data-direction="-1">▲</button><button title="Mover categoria para baixo" data-action="reorder-category" data-id="${ce.id}" data-direction="1">▼</button></div><button class="tiny-action" title="Editar categoria" data-action="edit-category" data-id="${ce.id}">✎</button><button class="category-add-nomination" data-action="add-nomination" data-id="${ce.id}">＋ Indicado</button><button class="tiny-action" title="Excluir categoria desta edição" data-action="remove-category-edition" data-id="${ce.id}">×</button>`:''}</div></div>
       ${nominations.length ? `<div class="nominee-grid">${nominations.map(n => renderNominee(n)).join('')}</div>` : `<div class="category-empty">Nenhum indicado cadastrado nesta categoria.</div>`}</article>`;
+  }
+  function compareNominationsForDisplay(a, b) {
+    // Vencedores sempre vêm primeiro; dentro de cada bloco, nomes em ordem alfabética.
+    if (Boolean(a.winner) !== Boolean(b.winner)) return a.winner ? -1 : 1;
+    const left = displayNomination(a), right = displayNomination(b);
+    return left.title.localeCompare(right.title, 'pt-BR', { sensitivity:'base', numeric:true })
+      || left.subtitle.localeCompare(right.subtitle, 'pt-BR', { sensitivity:'base', numeric:true })
+      || (a.order ?? 0) - (b.order ?? 0);
   }
   function renderNominee(n) {
     const data = displayNomination(n);
     const eligibilityConflicts=nominationEligibilityConflicts(n);
-    return `<div class="nominee-card ${n.winner?'winner':''}"><div class="nominee-thumb">${imageTag(data.image,data.title,'◇')}</div><div class="nominee-copy"><b>${esc(data.title)}</b><small>${esc(data.subtitle)}${eligibilityConflicts.length?' · ⚠ Fora da elegibilidade atual':''}</small></div>${n.winner?'<span class="winner-mark" title="Vencedor">♛</span>':''}<div class="nominee-actions"><button class="tiny-action" title="Mover indicado para cima" data-action="reorder-nomination" data-id="${n.id}" data-direction="-1">↑</button><button class="tiny-action" title="Mover indicado para baixo" data-action="reorder-nomination" data-id="${n.id}" data-direction="1">↓</button><button class="tiny-action" title="${n.winner?'Remover vitória':'Marcar como vencedor'}" data-action="toggle-winner" data-id="${n.id}">${n.winner?'★':'☆'}</button><button class="tiny-action" title="Editar indicação" data-action="edit-nomination" data-id="${n.id}">✎</button><button class="tiny-action" title="Excluir indicação" data-action="delete-nomination" data-id="${n.id}">×</button></div></div>`;
+    return `<div class="nominee-card ${n.winner?'winner':''}"><div class="nominee-thumb">${imageTag(data.image,data.title,'◇')}</div><div class="nominee-copy"><b>${esc(data.title)}</b><small>${esc(data.subtitle)}${eligibilityConflicts.length?' · ⚠ Fora da elegibilidade atual':''}</small></div>${n.winner?'<span class="winner-mark" title="Vencedor">♛</span>':''}<div class="nominee-actions"><button class="tiny-action" title="${n.winner?'Remover vitória':'Marcar como vencedor'}" data-action="toggle-winner" data-id="${n.id}">${n.winner?'★':'☆'}</button><button class="tiny-action" title="Editar indicação" data-action="edit-nomination" data-id="${n.id}">✎</button><button class="tiny-action" title="Excluir indicação" data-action="delete-nomination" data-id="${n.id}">×</button></div></div>`;
   }
 
   function renderAwardCatalogTab(award) {
@@ -1274,23 +1284,49 @@ input, textarea, select { min-width:0; }
     const people = buildRanking(award.id, 'person');
     const works = buildRanking(award.id, 'work');
     const totalWins = noms.filter(n=>n.winner).length;
-    const uniqueNominated = new Set(noms.flatMap(n=>[n.personId,n.workId].filter(Boolean))).size;
+    const uniqueNominated = new Set(noms.flatMap(n=>[
+      ...nominationEntityIds(n, 'person'),
+      ...nominationEntityIds(n, 'work')
+    ])).size;
     return `<div class="section-head"><div><h2>Estatísticas & Recordes</h2><p>Indicadores calculados a partir do histórico registrado nesta premiação.</p></div><span class="pill accent">ATUALIZADO AUTOMATICAMENTE</span></div>
       <div class="stats-strip"><div class="stat-box"><small>EDIÇÕES</small><strong>${awardEditions(award.id).length}</strong><em>Na linha histórica</em></div><div class="stat-box"><small>INDICAÇÕES</small><strong>${noms.length}</strong><em>Registros cadastrados</em></div><div class="stat-box"><small>VITÓRIAS</small><strong>${totalWins}</strong><em>Marcações de vencedor</em></div><div class="stat-box"><small>ENTIDADES INDICADAS</small><strong>${uniqueNominated}</strong><em>Pessoas e obras únicas</em></div></div>
       <div class="stats-grid">${renderRankingCard('Pessoas mais premiadas', 'Ranking por vitórias', people, 'wins')}${renderRankingCard('Obras mais premiadas', 'Ranking por vitórias', works, 'wins')}${renderRankingCard('Pessoas mais indicadas', 'Ranking por indicações', people, 'nominations')}${renderRankingCard('Obras mais indicadas', 'Ranking por indicações', works, 'nominations')}</div>
-      <p class="hint" style="margin-top:14px">Em indicações do tipo “Pessoa + Obra”, a indicação conta para ambas as entidades. Uma vitória também é contabilizada para cada lado da combinação.</p>`;
+      <p class="hint" style="margin-top:14px">Quando uma obra é indicada, a indicação e eventual vitória também são creditadas às pessoas vinculadas a ela no catálogo. Em indicações “Pessoa + Obra”, cada pessoa é contabilizada uma única vez por indicação.</p>`;
+  }
+  // Retorna as entidades que devem receber crédito estatístico por uma indicação.
+  // Quando uma obra é indicada sozinha, as pessoas vinculadas a ela também recebem
+  // crédito de indicação/vitória. Sets evitam contar duas vezes uma pessoa que já
+  // aparece explicitamente na indicação e também está relacionada à obra.
+  function nominationEntityIds(nomination, kind) {
+    if (kind === 'work') return nomination.workId ? [nomination.workId] : [];
+    const ids = new Set();
+    if (nomination.personId) ids.add(nomination.personId);
+    if (nomination.workId) {
+      (state.entityRelations || []).forEach(relation => {
+        const endpoints = relationEndpoints(relation);
+        if (endpoints.fromId === nomination.workId) {
+          const related = byId(state.entities, endpoints.toId);
+          if (related?.kind === 'person') ids.add(related.id);
+        }
+        if (endpoints.toId === nomination.workId) {
+          const related = byId(state.entities, endpoints.fromId);
+          if (related?.kind === 'person') ids.add(related.id);
+        }
+      });
+    }
+    return [...ids];
   }
   function buildRanking(awardId, kind) {
     const scores = new Map();
     state.nominations.filter(n=>n.awardId===awardId).forEach(n=>{
-      const id = kind==='person' ? n.personId : n.workId;
-      if (!id) return;
-      const score = scores.get(id) || { id, nominations: 0, wins: 0 };
-      score.nominations++;
-      if (n.winner) score.wins++;
-      scores.set(id, score);
+      nominationEntityIds(n,kind).forEach(id=>{
+        const score = scores.get(id) || { id, nominations: 0, wins: 0 };
+        score.nominations++;
+        if (n.winner) score.wins++;
+        scores.set(id, score);
+      });
     });
-    return [...scores.values()].map(s=>({...s,entity:byId(state.entities,s.id)})).filter(s=>s.entity).sort((a,b)=>b.wins-a.wins || b.nominations-a.nominations || a.entity.name.localeCompare(b.entity.name));
+    return [...scores.values()].map(s=>({...s,entity:byId(state.entities,s.id)})).filter(s=>s.entity).sort((a,b)=>b.wins-a.wins || b.nominations-a.nominations || a.entity.name.localeCompare(b.entity.name,'pt-BR'));
   }
   function renderRankingCard(title, subtitle, ranking, metric) {
     const ordered = [...ranking].sort((a,b)=>b[metric]-a[metric] || b.nominations-a.nominations).slice(0,7);
@@ -1301,13 +1337,13 @@ input, textarea, select { min-width:0; }
   function globalRanking(kind) {
     const scores = new Map();
     state.nominations.forEach(n => {
-      const id = kind === 'person' ? n.personId : n.workId;
-      if (!id) return;
-      const score = scores.get(id) || { id, nominations:0, wins:0, awards:new Set(), editions:new Set() };
-      score.nominations++;
-      if (n.winner) score.wins++;
-      score.awards.add(n.awardId); score.editions.add(n.editionId);
-      scores.set(id,score);
+      nominationEntityIds(n,kind).forEach(id => {
+        const score = scores.get(id) || { id, nominations:0, wins:0, awards:new Set(), editions:new Set() };
+        score.nominations++;
+        if (n.winner) score.wins++;
+        score.awards.add(n.awardId); score.editions.add(n.editionId);
+        scores.set(id,score);
+      });
     });
     return [...scores.values()].map(s=>({...s,entity:byId(state.entities,s.id),awards:s.awards.size,editions:s.editions.size}))
       .filter(s=>s.entity).sort((a,b)=>b.wins-a.wins||b.nominations-a.nominations||a.entity.name.localeCompare(b.entity.name,'pt-BR'));
