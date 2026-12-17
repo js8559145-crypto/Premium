@@ -401,6 +401,173 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
   .eligibility-warning{color:#d6a64d;font-size:8px;font-weight:800;margin-left:5px}
   .eligibility-mode-panel[hidden]{display:none!important}
   @media(max-width:620px){.eligibility-edition-list{grid-template-columns:1fr}}
+
+/* PREMIUM — mobile-first responsive refinement */
+html { width:100%; max-width:100%; overflow-x:hidden; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+body { width:100%; max-width:100%; overflow-x:hidden; }
+.app-shell, .main-area, #appContent, .content, .tab-panel { min-width:0; max-width:100%; }
+img, svg, video, canvas { max-width:100%; }
+button, input, textarea, select { max-width:100%; }
+input, textarea, select { min-width:0; }
+
+@media (max-width: 820px) {
+  .app-shell { width:100%; overflow-x:clip; }
+  .sidebar { width:min(286px, 84vw); max-width:84vw; padding:22px 16px 16px; }
+  .sidebar .brand { margin-bottom:34px; }
+  .main-area { width:100%; margin-left:0; overflow-x:clip; }
+  .topbar {
+    width:100%; height:auto; min-height:60px; padding:9px 12px;
+    gap:9px; display:flex; align-items:center;
+  }
+  .mobile-brand { flex:0 0 auto; font-size:21px; }
+  .top-actions { flex:1 1 auto; min-width:0; gap:7px; justify-content:flex-end; }
+  .global-search {
+    width:auto; min-width:0; max-width:none; flex:1 1 auto;
+    height:40px; padding:0 9px; gap:7px;
+  }
+  .global-search > span { flex:0 0 auto; font-size:20px; }
+  .global-search input { min-width:0; width:100%; font-size:16px; }
+  .global-search input::placeholder { color:var(--subtle); opacity:.9; }
+  .mobile-menu { flex:0 0 40px; width:40px; height:40px; }
+  .content { width:100%; max-width:100%; padding:24px 15px 56px; }
+  .page-head { align-items:flex-start; gap:14px; margin-bottom:22px; }
+  .page-head > div { width:100%; min-width:0; }
+  .page-head-actions { width:100%; gap:7px; }
+  .page-head-actions .btn { flex:1 1 140px; }
+  .lead { font-size:13px; line-height:1.65; }
+  .section-head { align-items:flex-start; flex-wrap:wrap; }
+  .section-head > * { min-width:0; }
+  .inline-controls { flex-wrap:wrap; min-width:0; }
+  .btn { min-height:40px; padding:10px 12px; font-size:11px; white-space:normal; text-align:center; line-height:1.3; }
+  .btn.small { min-height:36px; padding:8px 10px; font-size:10px; }
+  .icon-button { width:40px; height:40px; min-width:40px; }
+  .tabs { max-width:calc(100vw - 15px); margin-right:-15px; padding-right:15px; gap:3px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tab { min-height:44px; padding:11px 12px; font-size:11px; }
+  .edition-toolbar, .catalog-toolbar { align-items:stretch; gap:10px; }
+  .edition-select-wrap { width:100%; flex-wrap:wrap; }
+  .edition-select { width:100%; min-width:0; }
+  .edition-toolbar > .btn, .catalog-toolbar > .btn { width:100%; }
+  .catalog-filters { width:100%; max-width:100%; overflow-x:auto; flex-wrap:nowrap; padding-bottom:5px; -webkit-overflow-scrolling:touch; }
+  .filter-chip { flex:0 0 auto; min-height:36px; font-size:10px; }
+  .award-hero { align-items:flex-start; flex-wrap:wrap; gap:12px; padding:15px; }
+  .award-hero-copy { flex:1 1 calc(100% - 64px); min-width:0; }
+  .award-hero-copy h1 { font-size:clamp(23px, 6vw, 30px); overflow-wrap:anywhere; }
+  .award-hero-actions { flex:1 1 100%; width:100%; flex-wrap:wrap; justify-content:flex-start; }
+  .award-hero-actions .btn { flex:1 1 120px; }
+  .award-grid { grid-template-columns:minmax(0,1fr); }
+  .entity-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .entity-card, .award-card, .category-card, .ranking-card, .history-list, .history-detail { min-width:0; }
+  .entity-info { padding:10px; }
+  .entity-info b { font-size:11px; white-space:normal; overflow-wrap:anywhere; }
+  .entity-info small { font-size:10px; line-height:1.4; }
+  .entity-tag { font-size:9px; }
+  .category-card { padding:12px; }
+  .category-card-head, .group-title { align-items:flex-start; flex-wrap:wrap; gap:8px; }
+  .category-name-wrap { flex-wrap:wrap; }
+  .group-tools { flex-wrap:wrap; }
+  .category-count { white-space:normal; }
+  .nominee-grid { grid-template-columns:minmax(0,1fr); gap:7px; }
+  .nominee-card { min-height:58px; padding:9px; gap:10px; }
+  .nominee-thumb { width:42px; height:46px; }
+  .nominee-copy b { font-size:11px; white-space:normal; overflow-wrap:anywhere; }
+  .nominee-copy small { font-size:10px; white-space:normal; }
+  .nominee-actions { position:static; flex:0 0 auto; }
+  .tiny-action { width:30px; height:30px; font-size:14px; }
+  .stats-strip { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .stat-box { min-width:0; padding:13px; }
+  .stat-box small { font-size:10px; line-height:1.35; }
+  .stat-box strong { font-size:24px; }
+  .quick-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .stats-grid { grid-template-columns:minmax(0,1fr); }
+  .history-layout { grid-template-columns:minmax(0,1fr); }
+  .history-list-items { display:flex; flex-direction:column; max-height:260px; }
+  .history-item { min-height:48px; }
+  .form-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .form-grid .full { grid-column:1; }
+  .data-tools-grid { grid-template-columns:minmax(0,1fr); }
+  .search-page-controls { grid-template-columns:minmax(0,1fr); }
+  .search-page-controls input { grid-column:auto; }
+  .duplicate-entities { grid-template-columns:minmax(0,1fr); }
+  .report-toolbar { align-items:stretch; flex-wrap:wrap; gap:10px; }
+  .report-toolbar .inline-controls { width:100%; }
+  .report-toolbar .btn { flex:1 1 130px; }
+  .print-report { width:100%; max-width:100%; overflow-x:auto; padding:18px; }
+  .report-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .report-table { min-width:560px; }
+  .image-picker { align-items:flex-start; flex-wrap:wrap; }
+  .image-picker-copy { flex:1 1 calc(100% - 78px); }
+  .image-picker-buttons { width:100%; }
+  .image-picker-buttons .btn { flex:1 1 120px; min-height:38px; font-size:10px; }
+  .quick-action-btn { min-height:40px; font-size:10px; }
+  .relation-row { align-items:flex-start; gap:9px; flex-wrap:wrap; font-size:11px; }
+  .relation-search-option { min-height:48px; padding:10px; }
+  .relation-search-option b { font-size:11px; }
+  .relation-search-option small { font-size:10px; }
+  .relation-selected-chip { min-height:34px; font-size:10px; }
+  .field, .select, .textarea { font-size:16px; min-height:44px; padding:11px 12px; }
+  .textarea { min-height:100px; }
+  .field-label { font-size:11px; }
+  .hint { font-size:10px; }
+  .modal-backdrop { padding:0; place-items:end center; }
+  .modal, .modal.wide {
+    width:100%; max-width:100%; max-height:94dvh; max-height:94vh;
+    border-radius:18px 18px 0 0; border-bottom:0;
+    padding-bottom:env(safe-area-inset-bottom, 0px);
+  }
+  .modal-header { padding:16px 16px 13px; align-items:center; }
+  .modal-header h2 { font-size:19px; line-height:1.25; }
+  .modal-body { padding:15px 16px; overflow-x:hidden; }
+  .modal-footer { padding:11px 16px; flex-wrap:wrap; gap:8px; }
+  .modal-footer > .btn { flex:1 1 120px; }
+  .modal-footer .footer-right { width:100%; margin-left:0; flex-wrap:wrap; }
+  .modal-footer .footer-right .btn { flex:1 1 120px; }
+  .bulk-category-tools { grid-template-columns:minmax(0,1fr); }
+  .bulk-cat-row, .bulk-category-link-row { grid-template-columns:minmax(0,1fr); gap:10px; padding:12px; }
+  .bulk-cat-row > *, .bulk-category-link-row > * { grid-column:1!important; min-width:0; }
+  .bulk-cat-remove, .bulk-link-remove { justify-self:end; }
+  .bulk-cat-row .field, .bulk-cat-row .select,
+  .bulk-category-link-row .field, .bulk-category-link-row .select { font-size:16px; min-height:44px; }
+  .eligibility-edition-list { grid-template-columns:minmax(0,1fr); }
+  .trash-item .inline-controls { width:100%; flex-wrap:wrap; }
+  .trash-item .inline-controls .btn { flex:1 1 120px; }
+  .toast-region { left:12px; right:12px; bottom:calc(12px + env(safe-area-inset-bottom,0px)); }
+  .toast { font-size:12px; }
+}
+
+@media (max-width: 420px) {
+  .content { padding-left:12px; padding-right:12px; }
+  .topbar { padding-left:10px; padding-right:10px; }
+  .mobile-brand { font-size:19px; }
+  .global-search { padding:0 7px; }
+  .global-search input { font-size:15px; }
+  .global-search input::placeholder { color:transparent; }
+  .entity-grid { gap:8px; }
+  .entity-image { aspect-ratio:1/1.08; }
+  .stats-strip { gap:7px; }
+  .stat-box { padding:11px; }
+  .stat-box strong { font-size:21px; }
+  .award-card-top { min-height:90px; padding:14px; }
+  .award-card-body { padding:0 14px 14px; }
+}
+
+@media (max-width: 340px) {
+  .mobile-brand { font-size:17px; }
+  .mobile-menu { width:36px; min-width:36px; flex-basis:36px; height:38px; }
+  .global-search { gap:4px; }
+  .entity-grid { grid-template-columns:minmax(0,1fr); }
+  .stats-strip, .quick-summary { grid-template-columns:minmax(0,1fr); }
+  .award-hero .award-logo { width:46px; height:46px; }
+}
+
+@media (min-width: 821px) and (max-width: 1100px) {
+  .main-area { margin-left:220px; }
+  .sidebar { width:220px; }
+  .content { padding-left:28px; padding-right:28px; }
+  .topbar { padding-left:28px; padding-right:28px; }
+  .entity-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+
 </style>
 </head>
 <body>
@@ -1599,7 +1766,7 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const image = resolvedImage ? `<div class="entity-profile-image">${imageTag(resolvedImage,entity.name,'◇')}</div>` : `<div class="entity-profile-image">${entity.kind==='person'?'♙':'▧'}</div>`;
     const metadata = entity.metadata && Object.keys(entity.metadata).length ? `<div class="profile-section"><h3>Metadados</h3><pre style="white-space:pre-wrap;color:var(--muted);font-size:9px;line-height:1.6;margin:0">${esc(JSON.stringify(entity.metadata,null,2))}</pre></div>` : '';
     const relationActions = entity.kind==='work'
-      ? `<button class="btn small" data-action="add-related-person" data-id="${entity.id}">＋ Vincular pessoa existente</button><button class="btn small" data-action="create-related-person" data-id="${entity.id}">＋ Cadastrar pessoa</button>${isAlbumEntity(entity)?`<button class="btn small" data-action="link-album-track" data-id="${entity.id}">＋ Vincular música existente</button><button class="btn small" data-action="create-album-track" data-id="${entity.id}">＋ Adicionar música</button>`:''}`
+      ? `<button class="btn small primary" data-action="add-related-person" data-id="${entity.id}">＋ Pesquisar e vincular pessoas (várias)</button><button class="btn small" data-action="create-related-person" data-id="${entity.id}">＋ Cadastrar pessoa nova</button>${isAlbumEntity(entity)?`<button class="btn small" data-action="link-album-track" data-id="${entity.id}">＋ Pesquisar e vincular faixas</button><button class="btn small" data-action="create-album-track" data-id="${entity.id}">＋ Adicionar música nova</button>`:''}`
       : `<button class="btn small" data-action="add-person-work" data-id="${entity.id}">＋ Vincular obra / produção</button><button class="btn small" data-action="create-person-work" data-id="${entity.id}">＋ Cadastrar obra / produção</button>`;
     const relationRows = rows => rows.length ? rows.map(r=>`<div class="relation-row"><span><b>${esc(r.other.name)}</b> <small>· ${esc(r.role||'Relacionado')} · ${esc(getEntitySubtitle(r.other))}</small></span><div><button class="tiny-action" title="Abrir perfil" data-action="open-entity" data-id="${r.other.id}">↗</button><button class="tiny-action" title="Editar relacionamento" data-action="edit-relation" data-id="${r.id}" data-parent-id="${entity.id}">✎</button><button class="tiny-action" title="Remover relacionamento" data-action="delete-relation" data-id="${r.id}" data-parent-id="${entity.id}">×</button></div></div>`).join('') : `<div class="category-empty">Nenhum vínculo cadastrado.</div>`;
     const peopleTitle = entity.kind==='work' ? (isAlbumEntity(entity) ? 'Artistas e colaboradores' : 'Elenco, apresentadores e equipe') : 'Discografia e trabalhos';
@@ -1622,20 +1789,25 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const count = $('#relationSelectedCount');
     if (!results || !selected || !count) return;
     const q = normalizedName(query);
-    const matches = q.length < 2 ? [] : relationSearchEntities.filter(e => {
-      const haystack = normalizedName(`${e.name} ${e.subtype || ''} ${e.kind === 'person' ? 'pessoa' : 'obra produção'}`);
+    const pool = relationSearchEntities || [];
+    const matches = (q.length < 2 ? pool : pool.filter(e => {
+      const haystack = normalizedName(`${e.name} ${e.subtype || ''} ${e.kind === 'person' ? 'pessoa artista elenco' : 'obra produção álbum música faixa'}`);
       return haystack.includes(q);
-    }).slice(0, 60);
-    results.innerHTML = q.length < 2
-      ? `<div class="category-empty">Digite pelo menos duas letras para pesquisar no catálogo.</div>`
-      : matches.length ? matches.map(e => `<label class="relation-search-option"><input type="checkbox" data-relation-pick value="${e.id}" ${relationSelectedIds.has(e.id) ? 'checked' : ''}><span><b>${esc(e.name)}</b><small>${esc(getEntitySubtitle(e))} · ${e.kind === 'person' ? 'Pessoa' : 'Obra / produção'}</small></span></label>`).join('') : `<div class="category-empty">Nenhum resultado. Tente outro termo de pesquisa.</div>`;
-    const picked = relationSearchEntities.filter(e => relationSelectedIds.has(e.id));
-    selected.innerHTML = picked.length ? picked.map(e => `<span class="relation-selected-chip">${esc(e.name)} <button type="button" aria-label="Remover ${esc(e.name)}" data-remove-relation-pick="${e.id}">×</button></span>`).join('') : `<span class="hint">Nenhum registro selecionado.</span>`;
+    })).slice(0, q.length < 2 ? 24 : 60);
+    results.innerHTML = matches.length
+      ? matches.map(e => `<label class="relation-search-option"><input type="checkbox" data-relation-pick value="${e.id}" ${relationSelectedIds.has(e.id) ? 'checked' : ''}><span><b>${esc(e.name)}</b><small>${esc(getEntitySubtitle(e))} · ${e.kind === 'person' ? 'Pessoa / artista' : 'Obra / produção'}</small></span></label>`).join('') + (pool.length > matches.length ? `<div class="hint">${q.length < 2 ? 'Mostrando os primeiros registros. Digite para filtrar.' : 'Refine a pesquisa para encontrar outros registros.'}</div>` : '')
+      : `<div class="category-empty">${q.length < 2 ? 'Não há registros compatíveis cadastrados. Cadastre a pessoa ou obra primeiro.' : 'Nenhum resultado encontrado. Tente outro nome.'}</div>`;
+    const picked = pool.filter(e => relationSelectedIds.has(e.id));
+    selected.innerHTML = picked.length ? picked.map(e => `<span class="relation-selected-chip">${esc(e.name)} <button type="button" aria-label="Remover ${esc(e.name)}" data-remove-relation-pick="${e.id}">×</button></span>`).join('') : `<span class="hint">Nenhum registro selecionado ainda.</span>`;
     count.textContent = `${picked.length} selecionado(s)`;
+    const submit = $('button[type="submit"][form="dialogForm"]');
+    if (submit && $('#dialogForm')?.dataset.form === 'relation' && relationSearchMulti) submit.disabled = picked.length === 0;
   }
 
   function openRelationForm(entity, relation = null, options = {}) {
-    relationSearchEntities = sorted(state.entities).filter(e => e.id !== entity.id && (!options.filterKind || e.kind === options.filterKind) && (!options.filter || options.filter(e)));
+    relationSearchEntities = [...state.entities]
+      .filter(e => e.id !== entity.id && (!options.filterKind || e.kind === options.filterKind) && (!options.filter || options.filter(e)))
+      .sort((a,b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR'));
     const endpoints = relation ? relationEndpoints(relation) : { fromId: entity.id, toId: '' };
     const isCurrentFrom = endpoints.fromId === entity.id;
     const relatedId = relation ? (isCurrentFrom ? endpoints.toId : endpoints.fromId) : '';
@@ -1644,24 +1816,25 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     const otherRole = relation ? (isCurrentFrom ? (relation.inverseRole || 'Relacionado') : (relation.role || 'Relacionado')) : (options.inverseRole || 'Relacionado');
     relationSelectedIds = new Set(relation && relatedId ? [relatedId] : []);
     relationSearchMulti = !relation;
+    const simple = Boolean(options.simple && !relation);
     showModal({
       title: relation ? 'Editar relacionamento' : (options.title || 'Relacionar entidades'),
-      eyebrow: 'CATÁLOGO · RELACIONAMENTOS',
+      eyebrow: 'CATÁLOGO · VÍNCULOS',
       form: 'relation', submit: relation ? 'Salvar relacionamento' : 'Vincular selecionados', wide: true,
       body: `<div class="form-grid">
-        <div class="full"><div class="eligibility-card"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))} · Registro de referência</small></div></div>
+        <div class="full"><div class="eligibility-card"><b>${esc(entity.name)}</b><small>${esc(getEntitySubtitle(entity))} · Você está adicionando vínculos a este registro</small></div></div>
         <div class="full">
-          <label class="field-label" for="relationSearchInput">${esc(options.fieldLabel || 'Pesquisar pessoas ou obras existentes')}</label>
-          <input class="field" id="relationSearchInput" type="search" autocomplete="off" placeholder="Digite o nome para pesquisar..." ${relationSearchEntities.length ? '' : 'disabled'}>
-          <div class="relation-search-meta"><span id="relationSelectedCount">0 selecionado(s)</span><span>${relationSearchMulti ? 'Você pode marcar vários resultados' : 'Selecione o registro para editar o vínculo'}</span></div>
+          <label class="field-label" for="relationSearchInput">${esc(options.fieldLabel || 'Pesquisar no catálogo')}</label>
+          <input class="field" id="relationSearchInput" type="search" autocomplete="off" placeholder="Digite o nome para encontrar registros..." ${relationSearchEntities.length ? '' : 'disabled'}>
+          <div class="relation-search-meta"><b id="relationSelectedCount">0 selecionado(s)</b><span>${relationSearchMulti ? 'Marque uma ou várias pessoas / obras abaixo' : 'Registro vinculado'}</span></div>
           <div class="relation-search-results" id="relationSearchResults"></div>
           <div class="relation-selected-list" id="relationSelectedList"></div>
           ${!relationSearchEntities.length ? `<div class="hint">${esc(options.emptyHint || 'Não há registros compatíveis no catálogo. Cadastre primeiro a entidade que deseja vincular.')}</div>` : ''}
         </div>
-        <div class="full"><label class="field-label">Direção do relacionamento</label><select class="select" name="direction"><option value="current-to-related" ${direction === 'current-to-related' ? 'selected' : ''}>Este registro → relacionado</option><option value="related-to-current" ${direction === 'related-to-current' ? 'selected' : ''}>Relacionado → este registro</option></select></div>
+        ${simple ? `<input type="hidden" name="direction" value="${esc(direction)}"><input type="hidden" name="role" value="${esc(currentRole)}"><input type="hidden" name="inverseRole" value="${esc(otherRole)}"><div class="full"><div class="hint">${esc(options.simpleHint || 'Os registros selecionados serão vinculados automaticamente, sem criar cópias. Você pode adicionar vários de uma só vez.')}</div></div>` : `<div class="full"><label class="field-label">Direção do relacionamento</label><select class="select" name="direction"><option value="current-to-related" ${direction === 'current-to-related' ? 'selected' : ''}>Este registro → relacionado</option><option value="related-to-current" ${direction === 'related-to-current' ? 'selected' : ''}>Relacionado → este registro</option></select></div>
         <div><label class="field-label">Relação vista neste perfil</label><input class="field" name="role" required maxlength="80" value="${esc(currentRole)}" placeholder="Ex.: Artista principal, Elenco, Faixa"></div>
-        <div><label class="field-label">Relação inversa no outro perfil</label><input class="field" name="inverseRole" maxlength="80" value="${esc(otherRole)}" placeholder="Ex.: Discografia, Atua em, Parte do álbum"></div>
-      </div><p class="hint">Pesquise pelo nome e marque todos os registros que deseja vincular. Você pode associar várias pessoas, faixas ou produções de uma só vez. Relacionamentos já existentes serão ignorados, sem criar duplicatas.</p>`
+        <div><label class="field-label">Relação inversa no outro perfil</label><input class="field" name="inverseRole" maxlength="80" value="${esc(otherRole)}" placeholder="Ex.: Discografia, Atua em, Parte do álbum"></div>`}
+      </div><p class="hint">${relationSearchMulti ? 'Marque as caixas ao lado dos nomes. A lista de selecionados ficará logo abaixo; depois clique em “Vincular selecionados”.' : 'Salve para atualizar este relacionamento.'} Registros já vinculados serão ignorados, sem criar duplicatas.</p>`
     });
     $('#dialogForm').dataset.id = relation?.id || '';
     $('#dialogForm').dataset.parentId = entity.id;
@@ -2190,11 +2363,11 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
       case 'edit-entity': {const entity=byId(state.entities,id); closeModal(); openEntityForm(entity, null); break;}
       case 'delete-entity': await deleteEntity(id); break;
       case 'add-relation': openRelationForm(byId(state.entities,id)); break;
-      case 'add-related-person': {const entity=byId(state.entities,id);if(entity)openRelationForm(entity,null,{filterKind:'person',role:isAlbumEntity(entity)?'Artista / integrante':'Elenco / equipe',inverseRole:isAlbumEntity(entity)?'Discografia':'Participa de',title:'Vincular pessoa à obra',fieldLabel:'Pessoa do catálogo',emptyHint:'Cadastre uma pessoa primeiro ou use “Cadastrar pessoa”.'});break;}
+      case 'add-related-person': {const entity=byId(state.entities,id);if(entity)openRelationForm(entity,null,{filterKind:'person',role:isAlbumEntity(entity)?'Artista / integrante':'Elenco / equipe',inverseRole:isAlbumEntity(entity)?'Discografia':'Participa de',title:'Vincular pessoa à obra',fieldLabel:'Pessoa do catálogo',emptyHint:'Cadastre uma pessoa primeiro ou use “Cadastrar pessoa nova”.',simple:true,simpleHint:'Marque uma ou várias pessoas do catálogo. Todas serão vinculadas a esta produção de uma só vez.'});break;}
       case 'create-related-person': {const entity=byId(state.entities,id);if(entity)openEntityForm(null,route.page==='award'?currentAward()?.id:null,'person',{parentId:entity.id,direction:'current-to-related',role:isAlbumEntity(entity)?'Artista / integrante':'Elenco / equipe',inverseRole:isAlbumEntity(entity)?'Discografia':'Participa de'});break;}
-      case 'add-person-work': {const entity=byId(state.entities,id);if(entity)openRelationForm(entity,null,{filterKind:'work',role:'Discografia / projetos',inverseRole:'Artista / participante',title:'Vincular obra à pessoa',fieldLabel:'Obra ou produção'});break;}
+      case 'add-person-work': {const entity=byId(state.entities,id);if(entity)openRelationForm(entity,null,{filterKind:'work',role:'Discografia / projetos',inverseRole:'Artista / participante',title:'Vincular obras à pessoa',fieldLabel:'Pesquisar obras ou produções',simple:true,simpleHint:'Marque uma ou várias obras do catálogo para adicionar à discografia e aos trabalhos desta pessoa.'});break;}
       case 'create-person-work': {const entity=byId(state.entities,id);if(entity)openEntityForm(null,route.page==='award'?currentAward()?.id:null,'work',{parentId:entity.id,direction:'current-to-related',role:'Discografia / projetos',inverseRole:'Artista / participante'});break;}
-      case 'link-album-track': {const entity=byId(state.entities,id);if(entity)openRelationForm(entity,null,{filterKind:'work',filter:isTrackEntity,role:'Faixa',inverseRole:'Faixa do álbum',title:'Vincular música ao álbum',fieldLabel:'Música / faixa do catálogo',emptyHint:'Cadastre uma música primeiro ou use “Adicionar música”.'});break;}
+      case 'link-album-track': {const entity=byId(state.entities,id);if(entity)openRelationForm(entity,null,{filterKind:'work',filter:isTrackEntity,role:'Faixa',inverseRole:'Faixa do álbum',title:'Vincular música ao álbum',fieldLabel:'Música / faixa do catálogo',emptyHint:'Cadastre uma música primeiro ou use “Adicionar música nova”.',simple:true,simpleHint:'Marque uma ou várias faixas já cadastradas. Todas serão vinculadas a este álbum de uma só vez.'});break;}
       case 'create-album-track': {const entity=byId(state.entities,id);if(entity)openEntityForm(null,route.page==='award'?currentAward()?.id:null,'work',{parentId:entity.id,direction:'current-to-related',role:'Faixa',inverseRole:'Faixa do álbum',defaultSubtype:'Faixa musical'});break;}
       case 'select-history-category': selectedCategoryId=id; render(); break;
       case 'reorder-award': await reorder(state.awards,id,Number(target.dataset.direction),()=>true); break;
@@ -2276,11 +2449,11 @@ h3 { font-size: 14px; letter-spacing: -.025em; margin: 0; }
     if(target.dataset.action==='delete-entity'){await deleteEntity(target.dataset.id);}
     if(target.dataset.action==='open-entity'){const entity=byId(state.entities,target.dataset.id);if(entity)openEntityProfile(entity);}
     if(target.dataset.action==='add-relation'){const entity=byId(state.entities,target.dataset.id);if(entity)openRelationForm(entity);}
-    if(target.dataset.action==='add-related-person'){const entity=byId(state.entities,target.dataset.id);if(entity)openRelationForm(entity,null,{filterKind:'person',role:isAlbumEntity(entity)?'Artista / integrante':'Elenco / equipe',inverseRole:isAlbumEntity(entity)?'Discografia':'Participa de',title:'Vincular pessoa à obra',fieldLabel:'Pessoa do catálogo',emptyHint:'Cadastre uma pessoa primeiro ou use “Cadastrar pessoa”.'});}
+    if(target.dataset.action==='add-related-person'){const entity=byId(state.entities,target.dataset.id);if(entity)openRelationForm(entity,null,{filterKind:'person',role:isAlbumEntity(entity)?'Artista / integrante':'Elenco / equipe',inverseRole:isAlbumEntity(entity)?'Discografia':'Participa de',title:'Vincular pessoa à obra',fieldLabel:'Pessoa do catálogo',emptyHint:'Cadastre uma pessoa primeiro ou use “Cadastrar pessoa nova”.',simple:true,simpleHint:'Marque uma ou várias pessoas do catálogo. Todas serão vinculadas a esta produção de uma só vez.'});}
     if(target.dataset.action==='create-related-person'){const entity=byId(state.entities,target.dataset.id);if(entity)openEntityForm(null,route.page==='award'?currentAward()?.id:null,'person',{parentId:entity.id,direction:'current-to-related',role:isAlbumEntity(entity)?'Artista / integrante':'Elenco / equipe',inverseRole:isAlbumEntity(entity)?'Discografia':'Participa de'});}
-    if(target.dataset.action==='add-person-work'){const entity=byId(state.entities,target.dataset.id);if(entity)openRelationForm(entity,null,{filterKind:'work',role:'Discografia / projetos',inverseRole:'Artista / participante',title:'Vincular obra à pessoa',fieldLabel:'Obra ou produção'});}
+    if(target.dataset.action==='add-person-work'){const entity=byId(state.entities,target.dataset.id);if(entity)openRelationForm(entity,null,{filterKind:'work',role:'Discografia / projetos',inverseRole:'Artista / participante',title:'Vincular obras à pessoa',fieldLabel:'Pesquisar obras ou produções',simple:true,simpleHint:'Marque uma ou várias obras do catálogo para adicionar à discografia e aos trabalhos desta pessoa.'});}
     if(target.dataset.action==='create-person-work'){const entity=byId(state.entities,target.dataset.id);if(entity)openEntityForm(null,route.page==='award'?currentAward()?.id:null,'work',{parentId:entity.id,direction:'current-to-related',role:'Discografia / projetos',inverseRole:'Artista / participante'});}
-    if(target.dataset.action==='link-album-track'){const entity=byId(state.entities,target.dataset.id);if(entity)openRelationForm(entity,null,{filterKind:'work',filter:isTrackEntity,role:'Faixa',inverseRole:'Faixa do álbum',title:'Vincular música ao álbum',fieldLabel:'Música / faixa do catálogo',emptyHint:'Cadastre uma música primeiro ou use “Adicionar música”.'});}
+    if(target.dataset.action==='link-album-track'){const entity=byId(state.entities,target.dataset.id);if(entity)openRelationForm(entity,null,{filterKind:'work',filter:isTrackEntity,role:'Faixa',inverseRole:'Faixa do álbum',title:'Vincular música ao álbum',fieldLabel:'Música / faixa do catálogo',emptyHint:'Cadastre uma música primeiro ou use “Adicionar música nova”.',simple:true,simpleHint:'Marque uma ou várias faixas já cadastradas. Todas serão vinculadas a este álbum de uma só vez.'});}
     if(target.dataset.action==='create-album-track'){const entity=byId(state.entities,target.dataset.id);if(entity)openEntityForm(null,route.page==='award'?currentAward()?.id:null,'work',{parentId:entity.id,direction:'current-to-related',role:'Faixa',inverseRole:'Faixa do álbum',defaultSubtype:'Faixa musical'});}
     if(target.dataset.action==='edit-relation'){const relation=byId(state.entityRelations,target.dataset.id);const parent=byId(state.entities,target.dataset.parentId);if(relation&&parent)openRelationForm(parent,relation);}
     if(target.dataset.action==='unlink-entity'){const entity=byId(state.entities,target.dataset.id);const awardId=currentAward()?.id;if(entity&&awardId){if(state.nominations.some(n=>n.awardId===awardId&&(n.personId===entity.id||n.workId===entity.id)))toast('Esta entidade ainda participa de indicações; o vínculo de catálogo será mantido.','error');else if(confirm(`Desvincular ${entity.name} desta premiação? O cadastro central será preservado.`)){state.entityAwards=state.entityAwards.filter(l=>!(l.awardId===awardId&&l.entityId===entity.id));await saveState();closeModal();render();toast('Entidade desvinculada desta premiação.');}}}
